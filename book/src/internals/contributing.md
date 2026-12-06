@@ -73,10 +73,10 @@ When a required GitHub workflow fails, verified recovery pushes can proceed
 until the checks pass. Maintainers can also authorize an earlier push.
 
 The hosted workspace job allows 75 minutes for a fresh checkout, PGEN parser
-generation, and the full test and feature matrix. Each benchmark job allows
-45 minutes for setup, the release build, and measuring RGX against PCRE2.
-Each benchmark job captures a report and fails the check if the benchmark
-command exits with an error.
+generation, and the full test and feature matrix. The Criterion job allows
+45 minutes. The benchmark regression job allows 90 minutes to check out and
+build both the candidate and the benchmark reference. Each job captures a
+report and fails the check if the benchmark command exits with an error.
 
 ## Task-tree governance (the Code-Change Doctrine)
 

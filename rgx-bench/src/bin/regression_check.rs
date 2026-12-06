@@ -2,25 +2,22 @@
 //!
 //! Runs a fixed set of microbenchmarks (rgx and PCRE2 on the seven
 //! shared bench patterns from `rgx-bench::PATTERNS`), compares the
-//! observed timings against a checked-in baseline, and exits with
+//! observed timings against a generated baseline, and exits with
 //! code 1 if any **rgx-vs-PCRE2 ratio** has regressed by more than
 //! the configured tolerance.
 //!
-//! The baseline lives in `rgx-bench/baselines/main.toml`. Update it
-//! by running this binary with the `--update-baseline` flag, then
-//! commit the new file alongside the perf change that justifies it.
-//! The check fails the CI job otherwise so silent regressions cannot
-//! sneak past.
+//! Run the reference binary with `--update-baseline` to capture its
+//! timings in `target/benchmark-regression/reference.toml`. Run the
+//! candidate on the same machine and pass `--baseline` to both binaries
+//! to use another path. The default path is relative to the repository root.
 //!
 //! Design choices:
 //! - **Instant-based timing.** No criterion subprocess; the
 //!   `--update-baseline` and `--check` paths share one timing loop
 //!   so they're directly comparable.
-//! - **Ratio not absolute time.** Hardware varies (GHA runners are
-//!   noisy; Apple Silicon vs cloud x86 differs by 2-3×). The
-//!   rgx-vs-PCRE2 ratio cancels out the hardware factor — what
-//!   matters is whether rgx is still as fast *relative to PCRE2* as
-//!   it was at baseline capture.
+//! - **Same-run reference.** Both binaries measure RGX and PCRE2
+//!   under comparable hardware and runtime conditions so changes in
+//!   the ratio can be assessed against the same control.
 //! - **Tolerance is per-bench.** Some benches are noisier than
 //!   others (especially `literal_simple` at ~16 ns where a single
 //!   cache miss is a measurable %). The default tolerance is 20%;
@@ -54,6 +51,7 @@ const ITERS_PER_SAMPLE: u64 = 10_000;
 /// catching the kind of regression that would have masked the 3.7×
 /// `email_basic` gap before today's DFA `\b` work.
 const DEFAULT_TOLERANCE_PCT: f64 = 20.0;
+const DEFAULT_BASELINE_PATH: &str = "target/benchmark-regression/reference.toml";
 
 #[derive(Clone, Debug)]
 struct SampleResult {
@@ -95,12 +93,7 @@ fn main() -> ExitCode {
         .position(|a| a == "--baseline")
         .and_then(|i| args.get(i + 1))
         .map(PathBuf::from)
-        .unwrap_or_else(|| {
-            let mut p = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-            p.push("baselines");
-            p.push("main.toml");
-            p
-        });
+        .unwrap_or_else(|| PathBuf::from(DEFAULT_BASELINE_PATH));
     let tolerance_pct: f64 = args
         .iter()
         .position(|a| a == "--tolerance-pct")
@@ -129,10 +122,14 @@ fn main() -> ExitCode {
         Ok(b) => b,
         Err(e) => {
             eprintln!("failed to read baseline {}: {e}", baseline_path.display());
-            eprintln!("(run with --update-baseline to seed it)");
+            eprintln!("(run the reference binary with --update-baseline to seed it)");
             return ExitCode::from(2);
         }
     };
+    if let Err(message) = validate_baseline(&results, &baseline) {
+        eprintln!("invalid baseline {}: {message}", baseline_path.display());
+        return ExitCode::from(2);
+    }
     let regressions = print_table(&results, Some(&baseline), tolerance_pct);
     if regressions > 0 {
         eprintln!();
@@ -318,6 +315,26 @@ struct BaselineEntry {
     ratio: f64,
 }
 
+fn validate_baseline(
+    results: &[SampleResult],
+    baseline: &BTreeMap<String, BaselineEntry>,
+) -> Result<(), String> {
+    for result in results {
+        let key = result.key();
+        let entry = baseline
+            .get(&key)
+            .ok_or_else(|| format!("missing measurement for {key}"))?;
+        let timings = [entry.rgx_ns, entry.pcre2_ns, entry.ratio];
+        if !timings
+            .into_iter()
+            .all(|value| value.is_finite() && value > 0.0)
+        {
+            return Err(format!("expected positive, finite measurements for {key}"));
+        }
+    }
+    Ok(())
+}
+
 /// Print a Markdown table summarising results and (when a baseline
 /// is provided) flagging regressions. Returns the number of
 /// regressions detected.
@@ -338,17 +355,10 @@ fn print_table(
         let cur_ratio = r.ratio();
         match baseline {
             Some(b) => {
-                let entry = b.get(&r.key()).copied().unwrap_or_default();
-                let base_ratio = entry.ratio;
+                let base_ratio = b[&r.key()].ratio;
                 // Worse means higher ratio (rgx slower vs PCRE2).
-                let delta_pct = if base_ratio > 0.0 {
-                    (cur_ratio - base_ratio) / base_ratio * 100.0
-                } else {
-                    0.0
-                };
-                let status = if base_ratio == 0.0 {
-                    "—" // missing from baseline
-                } else if delta_pct > tolerance_pct {
+                let delta_pct = (cur_ratio - base_ratio) / base_ratio * 100.0;
+                let status = if delta_pct > tolerance_pct {
                     regressions += 1;
                     "❌ regressed"
                 } else if delta_pct < -tolerance_pct {
@@ -379,4 +389,42 @@ fn print_table(
         }
     }
     regressions
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn baseline_requires_valid_measurements_for_every_case() {
+        let result = SampleResult {
+            pattern: "literal_simple".into(),
+            kind: BenchKind::FindFirst,
+            rgx_ns: 10.0,
+            pcre2_ns: 20.0,
+        };
+        let key = result.key();
+        let results = [result];
+        let mut baseline = BTreeMap::new();
+        assert!(validate_baseline(&results, &baseline).is_err());
+
+        let valid = BaselineEntry {
+            rgx_ns: 10.0,
+            pcre2_ns: 20.0,
+            ratio: 0.5,
+        };
+        for invalid_ratio in [0.0, f64::NAN, f64::INFINITY] {
+            baseline.insert(
+                key.clone(),
+                BaselineEntry {
+                    ratio: invalid_ratio,
+                    ..valid
+                },
+            );
+            assert!(validate_baseline(&results, &baseline).is_err());
+        }
+
+        baseline.insert(key, valid);
+        assert!(validate_baseline(&results, &baseline).is_ok());
+    }
 }

@@ -14,6 +14,10 @@ This is the living progress ledger for rgx.
 - Notes/impact:
 
 ## Entries
+### 2026-12-06 - Measure performance against a same-run reference (RGX-PUBLICATION.9)
+- The hosted regression job builds the original benchmark revision and the candidate on the same runner. It checks all 14 cases within the 20% ratio threshold and rejects missing or invalid reference measurements.
+- The benchmark reports and generated reference now live under `target/`. The tracked May benchmark output was removed and its source revision remains the reference.
+
 ### 2026-12-06 - Diagnose the benchmark baseline mismatch (RGX-PUBLICATION.8)
 - The hosted regression check measured all 14 cases and flagged six ratios. The historical snapshot has no machine metadata, and three flagged cases reported lower RGX times alongside lower PCRE2 times. Decision 0008 records the original baseline revision and the same-run comparison required to resolve the result.
 

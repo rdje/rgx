@@ -47,6 +47,10 @@ coverage/
 
 # Benchmark results
 benchmark_results/
+# Legacy benchmark output paths. Current CI writes beneath target/.
+/benchmark-results.txt
+/regression-check-results.md
+/rgx-bench/baselines/main.toml
 *.criterion
 
 # Documentation build

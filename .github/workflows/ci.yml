@@ -94,32 +94,35 @@ jobs:
       - name: Run criterion benchmarks
         shell: bash
         run: |
-          cargo bench -p rgx-bench --bench throughput -- --output-format bencher | tee benchmark-results.txt
+          mkdir -p target
+          cargo bench -p rgx-bench --bench throughput -- --output-format bencher | tee target/benchmark-results.txt
 
       - name: Upload benchmark results
         uses: actions/upload-artifact@v4
         with:
           name: benchmark-results-${{ github.sha }}
-          path: benchmark-results.txt
+          path: target/benchmark-results.txt
           retention-days: 90
 
   benchmark-regression-check:
     name: Benchmark regression check
     runs-on: ubuntu-latest
-    # A cold run includes recursive checkout, PGEN bootstrap, and a release build.
-    timeout-minutes: 45
-    # Runs on PRs (and pushes) so silent perf regressions are caught
-    # before merge. The check compares the rgx-vs-PCRE2 ratio for
-    # each headline pattern against the checked-in baseline
-    # (`rgx-bench/baselines/main.toml`) with a 20% tolerance — wide
-    # enough to absorb GHA runner noise but tight enough to flag the
-    # kind of regression that would have hidden the 3.7× email_basic
-    # gap before today's DFA `\b` work. Update the baseline in the
-    # same commit as any intentional perf change.
+    # A cold run builds both revisions and their pinned parsers.
+    timeout-minutes: 90
+    env:
+      CARGO_HOME: ${{ github.workspace }}/tmp/benchmark-cargo
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
+          submodules: recursive
+
+      - name: Check out benchmark reference
+        uses: actions/checkout@v4
+        with:
+          # This revision produced the May 13 baseline (decision 0008).
+          ref: 6872f6ed40543457a9bcd51748896669ebe5ee2a
+          path: tmp/benchmark-reference
           submodules: recursive
 
       - name: Install system dependencies
@@ -137,24 +140,53 @@ jobs:
           # 2026-05-18). Bump in lockstep with Cargo.toml rust-version.
           toolchain: 1.95.0
 
+      - name: Prepare benchmark directories
+        run: |
+          mkdir -p tmp/benchmark-tmp target/benchmark-regression
+          echo "TMPDIR=$PWD/tmp/benchmark-tmp" >> "$GITHUB_ENV"
+
       - name: Cache Rust artifacts
         uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+            tmp/benchmark-reference -> target
 
-      - name: Bootstrap PGEN generated parser
-        # See the workspace job's step — required before any cargo
-        # build on a fresh checkout (this job does not run
-        # run-local-ci.sh, so it needs its own bootstrap).
-        run: make -C subs/pgen/rust SHELL=/bin/bash regex_parser_bootstrap
+      - name: Bootstrap both PGEN parsers
+        run: |
+          make -C subs/pgen/rust SHELL=/bin/bash regex_parser_bootstrap
+          make -C tmp/benchmark-reference/subs/pgen/rust SHELL=/bin/bash regex_parser_bootstrap
+
+      - name: Build both benchmark executables
+        run: |
+          cargo build --locked --release -p rgx-bench --bin regression_check --target-dir target
+          cargo build --locked --release -p rgx-bench --bin regression_check \
+            --manifest-path tmp/benchmark-reference/Cargo.toml --target-dir tmp/benchmark-reference/target
 
       - name: Run rgx-vs-PCRE2 regression check
         shell: bash
         run: |
-          cargo run --release -p rgx-bench --bin regression_check 2>&1 | tee regression-check-results.md
+          baseline=target/benchmark-regression/reference.toml
+          report=target/benchmark-regression/report.md
+          reference_revision=$(git -C tmp/benchmark-reference rev-parse HEAD)
+          candidate_revision=$(git rev-parse HEAD)
+          {
+            printf 'Reference revision: %s\n' "$reference_revision"
+            printf 'Candidate revision: %s\n' "$candidate_revision"
+            uname -sm
+            rustc --version
+            printf 'System PCRE2: '
+            pkg-config --modversion libpcre2-8
+          } > "$report"
+          tmp/benchmark-reference/target/release/regression_check --update-baseline --baseline "$baseline" 2>&1 | tee -a "$report"
+          target/release/regression_check --baseline "$baseline" 2>&1 | tee -a "$report"
 
       - name: Upload regression check results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: regression-check-${{ github.sha }}
-          path: regression-check-results.md
+          path: |
+            target/benchmark-regression/reference.toml
+            target/benchmark-regression/report.md
           retention-days: 30
