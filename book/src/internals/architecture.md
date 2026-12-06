@@ -49,7 +49,7 @@ The pipeline is `Pattern text → Lexer → Parser → AST → Compiler → Byte
 
 ## The crates in the workspace
 
-RGX is a Cargo workspace with four crates. Each has a narrow mandate.
+Each crate in the RGX Cargo workspace has a specific role.
 
 | Crate | Purpose | Depends on |
 |-------|---------|------------|
@@ -57,8 +57,9 @@ RGX is a Cargo workspace with four crates. Each has a narrow mandate.
 | `rgx-cli` | The command-line binary. Argument parsing, pretty output, file mode | `rgx-core` |
 | `rgx-bench` | Benchmark harnesses, PCRE2 differential parity suite, trend capture | `rgx-core`, `pcre2` |
 | `rgx-wasm` | Scaffold for browser/WASM distribution | `rgx-core` |
+| `rgx-capi` | [C ABI](../host-integration/c-abi.md) for foreign-language hosts | `rgx-core` |
 
-If you are trying to understand RGX for the first time, the only crate that matters is `rgx-core`. Everything else is either a consumer (`rgx-cli`, `rgx-wasm`) or a measurement tool (`rgx-bench`).
+Start with `rgx-core` to understand the engine. The other crates provide entry points for different hosts or measure how the engine behaves.
 
 ## Where the code lives
 
@@ -74,10 +75,22 @@ Inside `rgx-core/src/`, the pipeline stages map directly onto files:
 | Bytecode | `pattern.rs` | The `Program` type — opcodes, capture metadata, prefix hints. |
 | Backtracking VM | `vm.rs` | Interpreter that executes bytecode against input. The full-featured engine. |
 | C2 hybrid | `c2/` | Sparse-set Pike-VM, lazy DFA cache, byte-class partitioning. The fast path for the no-backtracking subset. |
-| Engine | `engine.rs` | Runtime dispatch (DFA → Pike-VM → backtracking VM), limits, scanning strategies. |
-| Public API | `lib.rs` | `Regex`, `Captures`, `Match`, iterators — everything users actually touch. |
+| Engine | `engine.rs` | Matching backends, limits, and scanning strategies. |
+| Public API | `lib.rs` | `Regex`, `Captures`, `Match`, iterators, and [matching dispatch](#matching-dispatch). |
 
 Around those are supporting modules: `events.rs` (Layer 4 observer API), `execution.rs` (code-block runtime and callback registration), `file.rs` (Layer 6 file-backed matching), `regex_set.rs` (multi-pattern matching), `bytes.rs` (`&[u8]` API), `cache.rs` (compilation cache), `error.rs`, and `log.rs`.
+
+## Matching dispatch
+
+`Regex::is_match`, `Regex::find_first`, and `Regex::find_all` select the first backend that handles the call, in this order.
+
+1. **Aho–Corasick** searches eligible top-level alternations of ASCII literals such as `cat|dog|bird`.
+2. **Lazy DFA** scans eligible regular patterns and can delegate capture recovery to the C2 engine.
+3. **Pike-VM** handles eligible patterns with nested quantifiers and bounds the cost of backtracking-prone searches.
+4. **JIT** runs eligible bytecode as native code when the `jit` feature is enabled.
+5. **Backtracking VM** interprets bytecode for the remaining calls.
+
+Single literal patterns with a `memmem` finder use the VM's literal fast path before this selection. The fast paths can decline a call based on the pattern and runtime settings.
 
 ## The six host integration layers
 
@@ -98,7 +111,7 @@ These layers are what the host integration guide in Part IV of this book covers.
 
 ## Where PGEN fits in
 
-PGEN is a separate project — a parser generator with its own repository and its own release cadence. RGX consumes PGEN as a git submodule pinned to a specific release (currently **1.1.10**). PGEN owns the **regex grammar** itself: the actual job of reading a pattern like `(?<year>\d{4})-\d{2}` and producing structured syntax is PGEN's responsibility.
+PGEN is a separate project — a parser generator with its own repository and its own release cadence. RGX consumes PGEN at the [release pinned in `subs/pgen`](./pgen-integration.md#what-pgen-is). PGEN owns the **regex grammar** and turns patterns such as `(?<year>\d{4})-\d{2}` into structured syntax.
 
 RGX's `parsing.rs` is the adapter layer. It calls into PGEN, receives PGEN's parse tree, and translates that tree into RGX's own `ast.rs` types. The recursive-descent parser in `parser.rs` still exists but is gated behind a compile-time switch and is used only as a reference implementation when we need to debug an AST divergence.
 

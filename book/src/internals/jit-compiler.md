@@ -31,7 +31,7 @@ It exports three pieces:
 | **Code generator** | `compile_program(program, host)` decodes the bytecode and emits Cranelift IR. | Compile time, for JIT-eligible patterns. |
 | **Runtime helpers** | C-ABI functions for char-class testing and word-boundary checks the JIT'd code calls via indirect calls. | Run time, from inside JIT'd functions. |
 
-The pieces are wired into the public `Regex` API through a **4-tier dispatch chain** (described below). Patterns that fall outside the JIT-eligible subset never reach C1 at all — they continue to run on the C2 hybrid or the backtracking VM unchanged.
+The public `Regex` API selects the JIT for eligible calls through the [matching dispatch](./architecture.md#matching-dispatch).
 
 ## Why Cranelift
 
@@ -206,55 +206,7 @@ The 16-group cap exists *because* of this tradeoff. Patterns with more groups wo
 
 ## Engine dispatch boundary
 
-The public `Regex::is_match`, `Regex::find_first`, and `Regex::find_all` go through a **4-tier dispatch chain**:
-
-```text
-                ┌──────────────────────┐
-                │  Regex API call       │
-                └──────────┬───────────┘
-                           │
-                           ▼
-              ┌────────────────────────────┐
-              │ Engine::should_dispatch_   │
-              │       to_dfa()?            │
-              └─────────┬──────────────────┘
-                        │ yes
-                        ▼
-              ┌────────────────────────────┐
-              │  Lazy DFA scan              │
-              │  (PrefixScanner accelerated)│
-              └─────────┬──────────────────┘
-                        │ exhausted or ineligible
-                        ▼
-              ┌────────────────────────────┐
-              │ Engine::should_dispatch_   │
-              │       to_c2()? (Pike-VM)    │
-              └─────────┬──────────────────┘
-                        │ yes (nested quantifier)
-                        ▼
-              ┌────────────────────────────┐
-              │  Sparse-set Pike-VM scan    │
-              │  (PrefixScanner accelerated)│
-              └─────────┬──────────────────┘
-                        │ ineligible
-                        ▼
-              ┌────────────────────────────┐
-              │ Engine::should_use_jit()?  │
-              └─────────┬──────────────────┘
-                        │ yes
-                        ▼
-              ┌────────────────────────────┐
-              │  JIT'd function call        │
-              │  (PrefixScanner accelerated)│
-              └─────────┬──────────────────┘
-                        │ ineligible
-                        ▼
-              ┌────────────────────────────┐
-              │   Existing backtracking VM  │
-              └────────────────────────────┘
-```
-
-The JIT tier is the **fourth** in the chain, after DFA and Pike-VM. This is intentional and a deliberate deviation from the original design doc, which sketched JIT *before* Pike-VM. The reason is the same as the Pike-VM tier's positioning: **safety**.
+The JIT runs after the DFA and Pike-VM in the public [matching dispatch](./architecture.md#matching-dispatch). The original design placed JIT ahead of Pike-VM. The shipped order lets Pike-VM handle eligible patterns with nested quantifiers before the JIT considers them.
 
 Pike-VM has the "can't hang" property — it's bounded by O(nm) for any input. The existing backtracking VM does not, but RGX's safety limits (`set_max_steps`, `set_max_backtrack_frames`) cap its worst case. The JIT path is *also* a backtracking model — it inherits the same exponential risk for nested-quantifier patterns. So for any pattern Pike-VM can handle, we prefer Pike-VM. The JIT only kicks in for patterns that fall outside *both* DFA and Pike-VM eligibility — typically patterns with anchors, word boundaries, or lazy quantifiers that disqualify them from C2.
 

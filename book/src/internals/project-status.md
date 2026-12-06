@@ -37,7 +37,7 @@ If you were to use RGX today, you would get:
 
 **CLI** — full regex, host variables (`--var`), file mode (`--file` with `--follow`), ANSI color (`--color`, auto-detect), WASM module registration (`--wasm-module NAME=PATH`), rich match details (`--show-details`), verbosity control, tracing.
 
-**Infrastructure** — workspace with four crates, local CI script, GitHub Actions CI, benchmark trend capture with mode-scoped history, differential PCRE2 parity suite, cargo-fuzz targets, PGEN submodule with pinned release.
+**Infrastructure** — [Cargo workspace](./architecture.md#the-crates-in-the-workspace), local CI script, GitHub Actions CI, benchmark trend capture with mode-scoped history, differential PCRE2 parity suite, cargo-fuzz targets, PGEN submodule with pinned release.
 
 Every item in this list is shipped with tests. There is no "planned" in this list — planned items live in the next section.
 
@@ -53,9 +53,9 @@ These are the remaining items, grouped by priority.
 
 ### Tier 2: Performance headroom
 
-**C1 — JIT compilation.** ✅ Shipped. The C1 production cutover landed a Cranelift-based JIT that translates RGX bytecode into native machine code for the JIT-eligible subset (literals, char classes, anchors, word boundaries, all six optimized quantifiers, capture groups 1..=16, runtime safety limits). The JIT'd function is called via a stable C ABI signature; the engine layer dispatches to it as the third tier in the 4-tier `DFA → Pike-VM → JIT → backtracking VM` chain. The `jit` Cargo feature is now default-on; users who don't want Cranelift in their dependency tree can opt out via `default-features = false`. See [The JIT Compiler](./jit-compiler.md) for the design.
+**C1 — JIT compilation.** ✅ Shipped. The C1 production cutover landed a Cranelift-based JIT that translates RGX bytecode into native machine code for the JIT-eligible subset (literals, char classes, anchors, word boundaries, all six optimized quantifiers, capture groups 1..=16, runtime safety limits). The runtime calls the compiled function via a stable C ABI signature after the DFA and Pike-VM decline the call. The `jit` Cargo feature is now default-on; users who don't want Cranelift in their dependency tree can opt out via `default-features = false`. See [The JIT Compiler](./jit-compiler.md) for the design.
 
-**C2 — NFA/DFA hybrid.** ✅ Shipped. The C2 production cutover landed the full sparse-set Pike-VM, lazy DFA cache, byte-class equivalence partitioning, two-pass capture recovery, and a 3-tier dispatch chain (DFA → Pike-VM → existing backtracking VM) that automatically routes each pattern through the engine that handles it best. In the dated `c2-step8-final` benchmark capture, DFA-eligible patterns ran **~1.9x faster than PCRE2** and pure-literal patterns **~3.2x faster** (these are pre-TDFA and stale — see the freshness caveat in [Performance](./performance.md)); pathological backtracking patterns gain the O(nm) Pike-VM bound regardless. See [The NFA/DFA Hybrid Engine](./nfa-dfa-engine.md) for the design.
+**C2 — NFA/DFA hybrid.** ✅ Shipped. The C2 production cutover landed the full sparse-set Pike-VM, lazy DFA cache, byte-class equivalence partitioning, two-pass capture recovery, and automatic routing to the DFA and Pike-VM as part of the [matching dispatch](./architecture.md#matching-dispatch). In the dated `c2-step8-final` benchmark capture, DFA-eligible patterns ran **~1.9x faster than PCRE2** and pure-literal patterns **~3.2x faster** (these are pre-TDFA and stale — see the freshness caveat in [Performance](./performance.md)); pathological backtracking patterns gain the O(nm) Pike-VM bound regardless. See [The NFA/DFA Hybrid Engine](./nfa-dfa-engine.md) for the design.
 
 ### Tier 3: Parity edge cases
 

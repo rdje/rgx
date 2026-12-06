@@ -36,7 +36,7 @@ It exports two execution engines and one classifier:
 | **Pike-VM** | Sparse-set NFA simulator. O(nm) bound, no backtracking. | Run time, for nested-quantifier patterns. |
 | **Lazy DFA** | Subset construction over the Thompson NFA, transitions cached on demand. | Run time, for patterns without zero-width assertions or lazy quantifiers. |
 
-The pieces are wired into the public `Regex` API through a 3-tier dispatch chain (described below). Patterns that fall outside the no-backtracking subset never reach C2 at all — they continue to run on the backtracking VM unchanged.
+The public `Regex` API selects the DFA and Pike-VM for eligible calls through the [matching dispatch](./architecture.md#matching-dispatch).
 
 ## The no-backtracking subset
 
@@ -146,42 +146,7 @@ The cost is small in practice: for sparse-match patterns the DFA does the heavy 
 
 ## Dispatch decisions
 
-The public `Regex::is_match`, `Regex::find_first`, and `Regex::find_all` go through a **3-tier dispatch chain**:
-
-```text
-                ┌──────────────────────┐
-                │  Regex API call       │
-                └──────────┬───────────┘
-                           │
-                           ▼
-              ┌────────────────────────────┐
-              │ Engine::should_dispatch_   │
-              │       to_dfa()?            │
-              └─────────┬──────────────────┘
-                        │ yes
-                        ▼
-              ┌────────────────────────────┐
-              │  Lazy DFA scan              │
-              │  (PrefixScanner accelerated)│
-              └─────────┬──────────────────┘
-                        │ exhausted or ineligible
-                        ▼
-              ┌────────────────────────────┐
-              │ Engine::should_dispatch_   │
-              │       to_c2()? (Pike-VM)    │
-              └─────────┬──────────────────┘
-                        │ yes (nested quantifier)
-                        ▼
-              ┌────────────────────────────┐
-              │  Sparse-set Pike-VM scan    │
-              │  (PrefixScanner accelerated)│
-              └─────────┬──────────────────┘
-                        │ ineligible
-                        ▼
-              ┌────────────────────────────┐
-              │   Existing backtracking VM  │
-              └────────────────────────────┘
-```
+The DFA and Pike-VM are the two C2 backends in the public [matching dispatch](./architecture.md#matching-dispatch). The DFA is tried before Pike-VM.
 
 The DFA tier is preferred whenever the pattern is DFA-eligible. The DFA's per-byte cost is two array lookups; the existing VM's per-byte cost is the bytecode interpreter loop. For the patterns the DFA can handle, the DFA is strictly faster.
 

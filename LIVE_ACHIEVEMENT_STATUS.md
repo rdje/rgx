@@ -29,9 +29,7 @@ forward plan in `ROADMAP.md`.
   remaining `<5×` work is RGX-side (`COMPILE-PERF-0078.3`/`.4`).
 - **Feature parity:** ~98% PCRE2 feature-family coverage (explicitly
   hand-maintained estimate, not a measured number — see the Book).
-- **Engine:** 4-tier dispatch (DFA → Pike-VM → JIT → backtracking VM) plus AC
-  literal-alternation and TDFA capture recovery, all default-on. C1 (JIT) and
-  C2 (NFA/DFA hybrid) shipped.
+- **Engine:** The Book describes the [matching dispatch](book/src/internals/architecture.md#matching-dispatch), including Aho–Corasick literal alternation, C2 (NFA/DFA), C1 (JIT), and the backtracking VM.
 - **Process — 4 portable architectures.** Task-trees (work memory) + the durable
   memory architecture (layers A `MEMORY.md` / B task-trees / C `docs/decisions/`
   / D git) + the Knowledge Map (derived `KNOWLEDGE_MAP.md` over
@@ -61,7 +59,7 @@ Every open roadmap lane is now tree-owned (`TASKTREE-ADOPT.2`, 2026-06-15).
 | Next — perf validation loop | [`RUNTIME-REMEASURE`](docs/tasks/RUNTIME-REMEASURE.md) | `blocked` | needs a quiescent machine (task #57) |
 | Later — language bindings (A9) | [`A9-BINDINGS`](docs/tasks/A9-BINDINGS.md) | `deferred` | pending a demand signal |
 | Later — crates.io release | [`RELEASE-CRATESIO`](docs/tasks/RELEASE-CRATESIO.md) | `parked` | user is the trigger |
-| Governance — two-track docs: measured Book↔code drift | [`BOOK-DRIFT-SYNC`](docs/tasks/BOOK-DRIFT-SYNC.md) | `active` | `.1` — correct the 6 architecture-level claims proven false against the code |
+| Governance — two-track docs: measured Book↔code drift | [`BOOK-DRIFT-SYNC`](docs/tasks/BOOK-DRIFT-SYNC.md) | `active` | `.2` — decide how to prevent architecture-claim drift |
 | Governance — doctrine enforcement (4th portable architecture) | [`DOCTRINE-ADOPT`](docs/tasks/DOCTRINE-ADOPT.md) | `active` | `.2` — the evidence archetype (`.1` shipped: driver + 7 doctrines gated at E3+E4) |
 | Governance / process | [`TASKTREE-ADOPT`](docs/tasks/TASKTREE-ADOPT.md) · [`RETRO-AUDIT`](docs/tasks/RETRO-AUDIT.md) · [`LEDGER-HYGIENE`](docs/tasks/LEDGER-HYGIENE.md) · [`MEMORY-ARCHITECTURE-DOC`](docs/tasks/MEMORY-ARCHITECTURE-DOC.md) · [`KNOWLEDGE-MAP-DOC`](docs/tasks/KNOWLEDGE-MAP-DOC.md) | `done` | — (complete; see Completed Task Trees in `docs/TASK_TREE.md`) |
 
@@ -70,6 +68,7 @@ Shipped lanes remain recorded in `CHANGES.md` / `RUST_CODEBASE_ANALYSIS.md`.
 
 ## Latest Completed Slice
 
+- `2026-12-06` — `BOOK-DRIFT-SYNC.1`: Corrected the Book's PGEN pin reference, workspace inventory, and public matching dispatch. The Book built and the 34-chapter example ratchet passed.
 - `2026-07-25` — session ramp (docs/tracking only, no code touched): mandated
   re-read of roadmap + codebase + mdBook. Found and **treed** six
   architecture-level Book claims that are false against the code

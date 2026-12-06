@@ -7,7 +7,7 @@
 - Roadmap lane: `Governance / process — two-track documentation (the Book is the
   director's only window into the project; drift is a first-class defect)`
 - Created: `2026-07-25`
-- Last updated: `2026-07-25`
+- Last updated: `2026-12-06`
 - Owner: repo-local workflow
 
 ## Goal
@@ -88,14 +88,14 @@ feature that invalidates a *different* chapter's summary.
 - ID: `BOOK-DRIFT-SYNC`
   Status: `active`
   Goal: `The Book's architecture-level claims match the code, and the drift class has a recorded prevention decision.`
-  Children: `BOOK-DRIFT-SYNC.1`, `BOOK-DRIFT-SYNC.2`
+  Children: `BOOK-DRIFT-SYNC.1`, `BOOK-DRIFT-SYNC.2`, `BOOK-DRIFT-SYNC.3`
 
 - ID: `BOOK-DRIFT-SYNC.1`
-  Status: `pending`
+  Status: `done`
   Goal: `Correct D1–D6 (and adjudicate the README chapter-count minor) against the code, citing the proving source line for each in the Verification Log.`
   Acceptance: `Each of D1–D6 corrected; no unverifiable claim introduced; mdbook build book succeeds; scripts/check-book-examples.sh passes; CHANGES.md entry written.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `Book build and 34-chapter example ratchet passed; see Verification Log.`
+  Commit: `BOOK-DRIFT-SYNC.1 Correct the Book's architecture claims`
 
 - ID: `BOOK-DRIFT-SYNC.2`
   Status: `pending`
@@ -104,15 +104,22 @@ feature that invalidates a *different* chapter's summary.
   Verification: `pending`
   Commit: `pending`
 
+- ID: `BOOK-DRIFT-SYNC.3`
+  Status: `deferred`
+  Goal: `Reconcile the current publication and checkout instructions after the compile-performance product slices. The README describes public submodules and deployed Pages, while current prose in the Book's PGEN integration and project-status chapters still refers to a private dependency or blocked Pages deployment.`
+  Acceptance: `Compare the rendered Book, repository visibility, and hosted workflows, then correct the onboarding and publishing guidance so contributors can follow it on a fresh checkout.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BOOK-DRIFT-SYNC.1` | `pending` | The facts are already measured and the proving source lines are already cited — this is a bounded, low-risk documentation slice with no code blast radius. |
-| 2 | `BOOK-DRIFT-SYNC.2` | `pending` | Prevention is worth more than the one-time fix, but it should be designed after `.1` has shown exactly which claims are mechanically checkable (a pin string and a crate count are; "is the dispatch chain described correctly" is not). |
+| 1 | `BOOK-DRIFT-SYNC.2` | `pending` | Decide how to keep Book claims tied to their authoritative sources now that `.1` consolidated the statements. |
 
 ## Decisions
 
+- `2026-12-06`: The architecture chapter owns the public dispatch order and workspace inventory. The PGEN integration chapter owns the version statement. Other chapters link to these locations. The README links to the Book without maintaining a chapter total.
 - `2026-07-25`: **The drift was recorded as a tree before any file was
   changed**, per the session directive "Nothing changes without a task-tree
   first" — which is stricter than `CLAUDE.md`'s pure-documentation exemption.
@@ -125,34 +132,30 @@ feature that invalidates a *different* chapter's summary.
 
 ## Open Questions
 
-- Should `nfa-dfa-engine.md` / `jit-compiler.md` state the full 5-tier chain,
-  or state their own tier's position and link to one canonical description in
-  `architecture.md`? The second is more drift-resistant (one place to update)
-  but changes chapter structure. Resolve in `.1`; does not block picking it.
-- Is the `README.md` "45 chapters" figure worth carrying at all, given it goes
-  stale on every chapter added? Candidate: drop the count rather than correct
-  it. Resolve in `.1`.
+- `.2` owns the prevention decision for the remaining current claims.
 
 ## Blockers
 
-- None. `.1` is eligible immediately and touches no code.
+- None for `.2`. Resume `.3` after the compile-performance product slices.
 
 ## Verification Log
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
 | `2026-07-25` | — | Drift discovered during the mandated session-ramp read of the mdBook. Each claim cross-checked against source rather than against another doc: `Cargo.toml` `[workspace] members` (5), `rgx-core/src/lib.rs:1406` + `:1411–1421` (5-tier AC → DFA → Pike-VM → JIT → interpreter), `git submodule status` (`d9d41c28`). `book/src/internals/pgen-integration.md` verified **already correct** (1.1.106 / 1.1.109) — the drift is localized to the architecture-level summaries, not the Book as a whole | `tree opened; 6 drifted claims measured` |
+| `2026-12-06` | `.1` | D1: `git ls-files -s subs/pgen` and the published submodule contract's identity block (lines 8–12). D2, D5, D6: `rgx-core/src/lib.rs:1340–1367`, `:1396–1420`, and `:1657–1681`. D3, D4: `Cargo.toml:3–9` and `rgx-capi/Cargo.toml:31`. `mdbook build book`; `scripts/check-book-examples.sh`; `git diff --check`. | `passed; 34 chapters wired` |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
 | — | `Docs: tree the measured mdBook↔codebase drift (BOOK-DRIFT-SYNC)` | Tree creation only — no Book file changed yet, so the drift is recorded before it is touched. |
-| `.1` | `pending` | `pending` |
+| `.1` | `BOOK-DRIFT-SYNC.1 Correct the Book's architecture claims` | Consolidated the dispatch description and workspace inventory and linked to the PGEN release statement. |
 | `.2` | `pending` | `pending` |
 
 ## Changelog
 
+- `2026-12-06`: Corrected D1–D6 and their repeated forms in chapter introductions. Scheduled onboarding and publication drift under `.3`.
 - `2026-07-25`: Created during the session ramp. Six architecture-level Book
   claims measured false against the code (D1–D6). No Book file changed yet —
   `.1` owns the correction, `.2` owns the prevention decision.

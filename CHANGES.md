@@ -14,6 +14,11 @@ This is the living progress ledger for rgx.
 - Notes/impact:
 
 ## Entries
+### 2026-12-06 - Correct the Book's architecture overview (BOOK-DRIFT-SYNC.1)
+- The architecture chapter lists all five Cargo workspace members and explains how public match methods select a backend. The NFA/DFA, JIT, and project status chapters use that reference.
+- Linked the PGEN release statement from the architecture chapter and removed the README's stale chapter count.
+- Validation passed with `mdbook build book`, `./scripts/check-book-examples.sh` (34 wired chapters), and `git diff --check`.
+
 ### 2026-07-25 - Session ramp: tree the measured mdBook-vs-code drift; artifact cleanup (BOOK-DRIFT-SYNC opened)
 - Scope: tracking + live docs + artifact cleanup only. **No code changed** — no Rust source, no `Cargo.toml`/`Cargo.lock`, no `scripts/*`, no submodule pin. Not gate-affecting.
 - Why: the mandated session ramp (read the roadmap, the codebase, and the mdBook before touching anything) turned up architecture-level Book claims that are false against the code. Under the standing directive that the Book is the director's only review surface and must not drift, that is a defect, so it was recorded as a task tree **before** any Book file was touched.

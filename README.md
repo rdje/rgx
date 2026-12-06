@@ -60,7 +60,7 @@ assert_eq!(m.as_str(), "42");
 
 ## Documentation
 
-📖 **[Read The RGX Book](book/src/SUMMARY.md)** — 45 chapters covering every feature with examples. The book is the comprehensive reference: API, internals, design rationale, performance, sandboxing, and more. Build locally with `mdbook serve book`.
+📖 **[Read The RGX Book](book/src/SUMMARY.md)** — the reference for RGX features, API examples, internals, performance, and sandboxing. Build locally with `mdbook serve book`.
 
 CLI usage:
 ```bash
