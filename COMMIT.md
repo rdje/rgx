@@ -128,6 +128,18 @@ RGX tracks work with the repo-local task-tree workflow
 - A tracked `pre-commit` hook (`scripts/git-hooks/pre-commit`, activated once via `./scripts/setup-hooks.sh`) blocks committing a worktree whose content has no fresh green receipt. Bypassing it (`git commit --no-verify`) is an explicit, loud, last-resort act that must be called out in the commit body and justified — never a silent default.
 - **This workflow is machine-enforced.** The hook derives the Knowledge Map, then runs `scripts/check_doctrines.sh --scope hook` — the doctrine registry + driver (`DOCTRINE_ENFORCEMENT.md`, ADR 0006). It blocks a commit that: stages code without an updated `docs/tasks/<TREE>.md` (`CODE-CHANGE-LEAF`, step 3 track B), stages code without a `CHANGES.md` entry (`TWO-TRACK-DOCS`), lacks a fresh matching gate receipt (`GATE-RECEIPT`, step 2), carries modified tracked content in `subs/pgen` (`PGEN-READONLY`), or breaches the memory-architecture / Knowledge-Map / registry-sync invariants. `scripts/run-local-ci.sh` runs the same driver with `--scope ci`, so CI enforces it server-side. Run `./scripts/check_doctrines.sh` yourself before committing to see the report early.
 
+## RGX publication cadence
+
+Commit each completed leaf as usual. Push when `main` reaches **500 commits
+ahead of `origin/main`**. The director authorizes that push at the threshold
+and can explicitly authorize an earlier push.
+
+Refresh the remote reference and check `git rev-list --left-right --count
+origin/main...main`. The second number is the local commits ahead. Before
+pushing, verify a clean tree, inspect the unpublished range for generated
+artifacts, and run full local CI. Use a fast-forward push and monitor the
+hosted checks.
+
 ## Handoff usage
 - New AI should read `MEMORY.md` (the resume pointer) first, then `COMMIT.md`.
 - `MEMORY.md` explains *what* is happening now (current state + active frontier); deeper history is in the task-trees + git.

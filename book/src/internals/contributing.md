@@ -68,6 +68,10 @@ RGX has a repository-wide commit contract documented in `COMMIT.md`. Every contr
 
 The point of the commit contract is that the history is readable months later. A green CI run on every commit means bisecting a regression is always possible.
 
+RGX publishes `main` at a cadence of 500 commits ahead of `origin/main`.
+Maintainers can authorize an earlier push. Each push follows the repository's
+pre-push checks and hosted CI monitoring.
+
 ## Task-tree governance (the Code-Change Doctrine)
 
 RGX tracks work with a repo-local **task-tree** workflow (adopted from the

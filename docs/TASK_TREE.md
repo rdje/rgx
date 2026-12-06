@@ -73,6 +73,7 @@ another tree or `LIVE_ACHIEVEMENT_STATUS.md` names a different immediate lane.
 
 | Tree | File | Status | Current frontier | Roadmap lane |
 | --- | --- | --- | --- | --- |
+| `RGX-PUBLICATION` | [tasks/RGX-PUBLICATION.md](tasks/RGX-PUBLICATION.md) | `active` | `RGX-PUBLICATION.2` (restore hosted checkout) | Publication and hosted validation |
 | `GENERATED-ARTIFACTS` | [tasks/GENERATED-ARTIFACTS.md](tasks/GENERATED-ARTIFACTS.md) | `active` | `GENERATED-ARTIFACTS.2` (stop staging the derived Knowledge Map) | Repository integrity and reproducible builds |
 | `BOOK-DRIFT-SYNC` | [tasks/BOOK-DRIFT-SYNC.md](tasks/BOOK-DRIFT-SYNC.md) | `active` | `BOOK-DRIFT-SYNC.2` (decide how to prevent architecture-claim drift) | Governance / process — two-track docs; the Book is the director's review surface |
 | `DOCTRINE-ADOPT` | [tasks/DOCTRINE-ADOPT.md](tasks/DOCTRINE-ADOPT.md) | `active` | `DOCTRINE-ADOPT.2` (evidence archetype) | Governance / process — 4th portable architecture |

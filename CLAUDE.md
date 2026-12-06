@@ -72,7 +72,7 @@ Follow `COMMIT.md` exactly. The critical step most likely to be skipped:
 
 ## Git discipline
 
-- **Never `git push` unless the user explicitly asks.** Commit freely; push on command only.
+- Push RGX when `main` reaches 500 commits ahead of `origin/main`, after the checks in `COMMIT.md`. An earlier push requires explicit user approval.
 - Never amend published commits without asking.
 - Never force-push.
 

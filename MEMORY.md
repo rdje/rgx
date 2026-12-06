@@ -17,8 +17,8 @@ carried forward.
 
 ## Current state (OVERWRITE this block each update — do not append)
 - latest_commit: `git log -1 --oneline`.
-- active_work_unit: `GENERATED-ARTIFACTS` → `.2` (pending). `RECURSION-CLASS-PREFIX.1` closed with a green local gate and a passing downstream replay.
-- next_action: Regenerate the Knowledge Map outside the index and update its hook, CI, and bootstrap instructions. `BOOK-DRIFT-SYNC.2` and `COMPILE-PERF-0078.3` remain open.
-- in_flight_uncommitted: none after the recursive-match slice's commit.
-- blockers: publication of the LinkedSpec-relevant revision remains pending. For local checks, use `PKG_CONFIG_PATH="$PWD/tmp/native/lua-5.4.9/pkgconfig"`. The Cargo cache is under ignored `tmp/cargo`.
+- active_work_unit: `RGX-PUBLICATION` → `.2` (pending). `origin/main` serves `bd49eab`, and LinkedSpec owns its pending pin update.
+- next_action: Restore GitHub checkout using the standard repository credential. Then resume `GENERATED-ARTIFACTS.2`. The publication threshold is 500 commits ahead of `origin/main`. Earlier pushes require an explicit exception.
+- in_flight_uncommitted: none after the cadence commit.
+- blockers: hosted verification awaits the checkout repair and its next authorized push. For local checks, use `PKG_CONFIG_PATH="$PWD/tmp/native/lua-5.4.9/pkgconfig"`. The Cargo cache is under ignored `tmp/cargo`.
 - References: `docs/tasks/DOCTRINE-ADOPT.md` orders `.3` before `.2` despite the stale index. The pinned PGEN contract and conformance baseline are recorded in the Book's integration and conformance chapters. The whole-attempt safety budget is documented in `docs/knowledge/vm-limits-whole-attempt.md`.

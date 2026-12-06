@@ -14,6 +14,10 @@ This is the living progress ledger for rgx.
 - Notes/impact:
 
 ## Entries
+### 2026-12-06 - Record the RGX publication cadence (RGX-PUBLICATION.1)
+- RGX publishes when `main` reaches 500 commits ahead of `origin/main`. Earlier publication requires explicit approval.
+- Published the independently verified LinkedSpec fix at `bd49eab` on `main` before this cadence took effect. LinkedSpec confirmed the revision is available. The hosted checkout issue has its own repair leaf.
+
 ### 2026-12-06 - Preserve character classes in nested bytecode (RECURSION-CLASS-PREFIX.1)
 - Nested compilation uses the program's class table directly. Recursive calls and lookarounds keep the intended class IDs across alternations.
 - Regex compilation reports a compile error for more than 256 distinct compiled classes. Existing classes share a table entry.
