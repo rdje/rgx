@@ -76,6 +76,8 @@ The two hosted benchmark jobs have the same 45-minute budget as the workspace
 job. On a fresh runner, that budget includes fetching the submodules, generating
 the PGEN parser, and compiling the release build before measuring RGX against
 PCRE2.
+Each job captures a benchmark report and fails the check if the benchmark
+command exits with an error.
 
 ## Task-tree governance (the Code-Change Doctrine)
 

@@ -29,7 +29,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 - ID: `RGX-PUBLICATION`
   Status: `active`
   Goal: `Keep the publication workflow reproducible and in sync with the director's cadence.`
-  Children: `RGX-PUBLICATION.1`, `RGX-PUBLICATION.2`, `RGX-PUBLICATION.3`, `RGX-PUBLICATION.4`, `RGX-PUBLICATION.5`, `RGX-PUBLICATION.6`
+  Children: `RGX-PUBLICATION.1`, `RGX-PUBLICATION.2`, `RGX-PUBLICATION.3`, `RGX-PUBLICATION.4`, `RGX-PUBLICATION.5`, `RGX-PUBLICATION.6`, `RGX-PUBLICATION.7`
 
 - ID: `RGX-PUBLICATION.1`
   Status: `done`
@@ -67,18 +67,25 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
   Commit: `RGX-PUBLICATION.5 Allow cold benchmark jobs to finish`
 
 - ID: `RGX-PUBLICATION.6`
-  Status: `pending`
+  Status: `done`
   Goal: `Propagate benchmark command failures through both CI report pipelines.`
   Acceptance: `A failed benchmark or regression check fails its workflow step while tee still captures the report. Verify the step's Bash exit behavior and run the local gate.`
-  Verification: `Reproduced status 0 for false piped to tee under the default bash -e shell. Explicit bash with pipefail returns 1 for the same pipeline.`
+  Verification: `Both workflow scripts preserved the simulated benchmark's success and failure statuses while writing their reports. Local CI, the C ABI package tests, and the Book checks passed.`
+  Commit: `RGX-PUBLICATION.6 Preserve benchmark exit status`
+
+- ID: `RGX-PUBLICATION.7`
+  Status: `pending`
+  Goal: `Allow the full hosted workspace gate to finish on a cold runner.`
+  Acceptance: `Set a cold-run job budget based on the observed workspace run. Keep the same gate command and checks. Verify the YAML, local gate, and hosted result.`
+  Verification: `GitHub reported that the workspace job reached its 45-minute timeout during the local CI script on 1ec8687.`
   Commit: `pending`
 
 ## Current frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `RGX-PUBLICATION.6` | `pending` | Preserve benchmark failure status before the next recovery push. |
-| 2 | `RGX-PUBLICATION.3` | `pending` | Confirm both hosted workflows after the benchmark repairs. |
+| 1 | `RGX-PUBLICATION.7` | `pending` | Repair the hosted workspace timeout before pushing. |
+| 2 | `RGX-PUBLICATION.3` | `pending` | Confirm both hosted workflows after the CI repairs. |
 
 ## Decisions
 
@@ -105,6 +112,8 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 | `2026-12-06` | `.3` | [CI](https://github.com/rdje/rgx/actions/runs/47631113530) and [Deploy Book](https://github.com/rdje/rgx/actions/runs/47631113608) on `1ec8687` | All four checkout steps passed. The [regression job](https://github.com/rdje/rgx/actions/runs/47631113530/job/146023638368) hit its 15-minute limit during PGEN bootstrap and the [Criterion job](https://github.com/rdje/rgx/actions/runs/47631113530/job/146023638362) hit its 30-minute limit during the benchmark step. Book doctests and deployment passed, and the [published contributor chapter](https://rdje.github.io/rgx/internals/contributing.html) served the updated recovery-push policy. |
 | `2026-12-06` | `.5` | Parsed YAML comparison, `mdbook build book`, `./scripts/check-book-examples.sh`, and `RGX_SKIP_BENCH_TRENDS=1 ./scripts/run-local-ci.sh` | Only the two benchmark job limits changed. Book build, 34-chapter ratchet, and local gate passed. |
 | `2026-12-06` | `.6` | `/bin/bash -e` versus `/bin/bash --noprofile --norc -eo pipefail`, running `false \| tee /dev/null` | The default shell used by both benchmark jobs returned 0 for the failed command. Explicit Bash returned 1. This can hide a build or benchmark regression failure. [GitHub Actions shell behavior](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idstepsshell) |
+| `2026-12-06` | `.6` | Both parsed workflow scripts with a stand-in `cargo` returning 0 and 42, `./scripts/run-local-ci.sh`, `cargo test -p rgx-capi`, and `mdbook build book` | Both steps preserved the benchmark's exit status and wrote the report. The local gate, C ABI package tests, and Book build passed. |
+| `2026-12-06` | `.7` | Compare [timed-out workspace job](https://github.com/rdje/rgx/actions/runs/47631113530/job/146023638310) with [previous green CI](https://github.com/rdje/rgx/actions/runs/27547375836) | The cold job spent 18m24s in setup and 26m52s in the test gate before GitHub cancelled it. The previous green job spent 6m38s in setup and 19m43s running the gate. |
 
 ## Commit log
 
@@ -114,6 +123,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 | `.2` | `RGX-PUBLICATION.2 Restore default hosted checkout` | Hosted checkout configuration and corresponding documentation. Remote verification awaits the next authorized push. |
 | `.4` | `RGX-PUBLICATION.4 Authorize CI recovery pushes` | Record the CI-recovery exception |
 | `.5` | `RGX-PUBLICATION.5 Allow cold benchmark jobs to finish` | Apply the 45-minute budget to both benchmark jobs |
+| `.6` | `RGX-PUBLICATION.6 Preserve benchmark exit status` | Propagate benchmark and build errors to the workflow |
 
 ## Changelog
 

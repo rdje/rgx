@@ -14,6 +14,9 @@ This is the living progress ledger for rgx.
 - Notes/impact:
 
 ## Entries
+### 2026-12-06 - Preserve benchmark failures in GitHub CI (RGX-PUBLICATION.6)
+- Benchmark steps use the explicit Bash shell so a failed benchmark command fails its step even when `tee` successfully writes the report. Criterion diagnostics remain visible in the job log.
+
 ### 2026-12-06 - Allow benchmark CI to finish cold setup (RGX-PUBLICATION.5)
 - Both benchmark jobs now have 45 minutes for checkout, PGEN bootstrap, release build, and measurement. GitHub cancelled the 15-minute regression job during parser generation and the 30-minute Criterion job during its benchmark step.
 

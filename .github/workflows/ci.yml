@@ -91,8 +91,9 @@ jobs:
         run: make -C subs/pgen/rust SHELL=/bin/bash regex_parser_bootstrap
 
       - name: Run criterion benchmarks
+        shell: bash
         run: |
-          cargo bench -p rgx-bench --bench throughput -- --output-format bencher 2>/dev/null | tee benchmark-results.txt
+          cargo bench -p rgx-bench --bench throughput -- --output-format bencher | tee benchmark-results.txt
 
       - name: Upload benchmark results
         uses: actions/upload-artifact@v4
@@ -145,6 +146,7 @@ jobs:
         run: make -C subs/pgen/rust SHELL=/bin/bash regex_parser_bootstrap
 
       - name: Run rgx-vs-PCRE2 regression check
+        shell: bash
         run: |
           cargo run --release -p rgx-bench --bin regression_check 2>&1 | tee regression-check-results.md
 
