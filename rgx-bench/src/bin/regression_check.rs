@@ -35,16 +35,16 @@ use std::fs;
 use std::hint::black_box;
 use std::path::PathBuf;
 use std::process::ExitCode;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 /// Number of timing samples per benchmark. Median across samples is
 /// used to suppress outliers from GC / scheduler noise.
 const SAMPLES: usize = 11;
 
-/// Inner-loop iterations per sample. Sized so each sample takes
-/// ~1-5 ms on modern hardware — long enough to amortize timer
-/// resolution, short enough that the whole suite finishes in <30 s.
-const ITERS_PER_SAMPLE: u64 = 10_000;
+/// Calls per batch between time checks. Fast operations use multiple
+/// batches so each sample covers at least the minimum duration.
+const ITERS_PER_BATCH: u64 = 10_000;
+const MIN_SAMPLE_DURATION: Duration = Duration::from_millis(5);
 
 /// Default tolerance for rgx-vs-PCRE2 ratio regression. A 20% slack
 /// allows for normal cross-run noise on shared CI runners while
@@ -182,71 +182,67 @@ fn run_all_benches() -> Vec<SampleResult> {
 }
 
 fn time_find_first_rgx(re: &Regex, input: &str) -> f64 {
-    let mut samples = Vec::with_capacity(SAMPLES);
-    for _ in 0..SAMPLES {
-        let start = Instant::now();
-        for _ in 0..ITERS_PER_SAMPLE {
-            black_box(re.find_first(black_box(input)));
-        }
-        samples.push(start.elapsed().as_nanos() as f64 / ITERS_PER_SAMPLE as f64);
-    }
-    median(&mut samples)
+    time_operation(|| {
+        black_box(re.find_first(black_box(input)));
+    })
 }
 
 fn time_find_first_pcre2(re: &PcreRegex, input: &[u8]) -> f64 {
-    let mut samples = Vec::with_capacity(SAMPLES);
-    for _ in 0..SAMPLES {
-        let start = Instant::now();
-        for _ in 0..ITERS_PER_SAMPLE {
-            black_box(re.find(black_box(input)).ok().flatten());
-        }
-        samples.push(start.elapsed().as_nanos() as f64 / ITERS_PER_SAMPLE as f64);
-    }
-    median(&mut samples)
+    time_operation(|| {
+        black_box(re.find(black_box(input)).ok().flatten());
+    })
 }
 
 fn time_find_all_rgx(re: &Regex, input: &str) -> f64 {
-    let mut samples = Vec::with_capacity(SAMPLES);
-    for _ in 0..SAMPLES {
-        let start = Instant::now();
-        for _ in 0..ITERS_PER_SAMPLE {
-            black_box(re.find_all(black_box(input)));
-        }
-        samples.push(start.elapsed().as_nanos() as f64 / ITERS_PER_SAMPLE as f64);
-    }
-    median(&mut samples)
+    time_operation(|| {
+        black_box(re.find_all(black_box(input)));
+    })
 }
 
 fn time_find_all_pcre2(re: &PcreRegex, input: &[u8]) -> f64 {
-    let mut samples = Vec::with_capacity(SAMPLES);
-    for _ in 0..SAMPLES {
-        let start = Instant::now();
-        for _ in 0..ITERS_PER_SAMPLE {
-            // Iterate find_iter to mirror rgx's find_all semantics:
-            // non-overlapping matches, advance one byte past each
-            // match.
-            let mut count = 0usize;
-            let mut pos = 0usize;
-            while pos <= input.len() {
-                match re.find_at(black_box(input), pos) {
-                    Ok(Some(m)) => {
-                        count += 1;
-                        let next = if m.end() == m.start() {
-                            m.start() + 1
-                        } else {
-                            m.end()
-                        };
-                        if next > input.len() {
-                            break;
-                        }
-                        pos = next;
+    time_operation(|| {
+        // Iterate find_iter to mirror rgx's find_all semantics:
+        // non-overlapping matches, advance one byte past each
+        // match.
+        let mut count = 0usize;
+        let mut pos = 0usize;
+        while pos <= input.len() {
+            match re.find_at(black_box(input), pos) {
+                Ok(Some(m)) => {
+                    count += 1;
+                    let next = if m.end() == m.start() {
+                        m.start() + 1
+                    } else {
+                        m.end()
+                    };
+                    if next > input.len() {
+                        break;
                     }
-                    _ => break,
+                    pos = next;
                 }
+                _ => break,
             }
-            black_box(count);
         }
-        samples.push(start.elapsed().as_nanos() as f64 / ITERS_PER_SAMPLE as f64);
+        black_box(count);
+    })
+}
+
+fn time_operation(mut operation: impl FnMut()) -> f64 {
+    let mut samples = [0.0; SAMPLES];
+    for sample in &mut samples {
+        let start = Instant::now();
+        let mut iterations = 0_u64;
+        let elapsed = loop {
+            for _ in 0..ITERS_PER_BATCH {
+                operation();
+            }
+            iterations += ITERS_PER_BATCH;
+            let elapsed = start.elapsed();
+            if elapsed >= MIN_SAMPLE_DURATION {
+                break elapsed;
+            }
+        };
+        *sample = elapsed.as_nanos() as f64 / iterations as f64;
     }
     median(&mut samples)
 }
@@ -260,7 +256,10 @@ fn write_baseline(path: &PathBuf, results: &[SampleResult]) -> std::io::Result<(
     let mut out = String::new();
     out.push_str("# rgx-vs-PCRE2 benchmark baseline.\n");
     out.push_str("# Regenerate with: cargo run --release -p rgx-bench --bin regression_check -- --update-baseline\n");
-    out.push_str("# Times are median ns/op across 11 samples × 10000 iterations.\n\n");
+    out.push_str(&format!(
+        "# Times are median ns/op across {SAMPLES} samples of at least {} ms.\n\n",
+        MIN_SAMPLE_DURATION.as_millis()
+    ));
     for r in results {
         out.push_str(&format!(
             "[\"{}\"]\nrgx_ns = {}\npcre2_ns = {}\nratio = {}\n\n",
@@ -394,6 +393,14 @@ fn print_table(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn timing_collects_the_minimum_sample_duration() {
+        let start = Instant::now();
+        let timing = time_operation(|| black_box(()));
+        assert!(start.elapsed() >= MIN_SAMPLE_DURATION * SAMPLES as u32);
+        assert!(timing.is_finite() && timing > 0.0);
+    }
 
     #[test]
     fn baseline_requires_valid_measurements_for_every_case() {

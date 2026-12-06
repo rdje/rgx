@@ -29,7 +29,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 - ID: `RGX-PUBLICATION`
   Status: `active`
   Goal: `Keep the publication workflow reproducible and in sync with the director's cadence.`
-  Children: `RGX-PUBLICATION.1`, `RGX-PUBLICATION.2`, `RGX-PUBLICATION.3`, `RGX-PUBLICATION.4`, `RGX-PUBLICATION.5`, `RGX-PUBLICATION.6`, `RGX-PUBLICATION.7`, `RGX-PUBLICATION.8`, `RGX-PUBLICATION.9`, `RGX-PUBLICATION.10`, `RGX-PUBLICATION.11`, `RGX-PUBLICATION.12`
+  Children: `RGX-PUBLICATION.1`, `RGX-PUBLICATION.2`, `RGX-PUBLICATION.3`, `RGX-PUBLICATION.4`, `RGX-PUBLICATION.5`, `RGX-PUBLICATION.6`, `RGX-PUBLICATION.7`, `RGX-PUBLICATION.8`, `RGX-PUBLICATION.9`, `RGX-PUBLICATION.10`, `RGX-PUBLICATION.11`, `RGX-PUBLICATION.12`, `RGX-PUBLICATION.13`
 
 - ID: `RGX-PUBLICATION.1`
   Status: `done`
@@ -115,11 +115,18 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
   Verification: `The nested Cargo probe reproduced the failure and passed after the exclusion. Full local gate, C ABI package tests, and Book checks passed. Hosted confirmation is tracked in .3.`
   Commit: `RGX-PUBLICATION.12 Isolate the reference parser workspace`
 
+- ID: `RGX-PUBLICATION.13`
+  Status: `done`
+  Goal: `Investigate the short first-match readings and standardize the reference and candidate measurements.`
+  Acceptance: `Trace the fixtures, build the same workload and driver at both revisions, and require a minimum duration per sample. Keep the 20% threshold and all 14 cases. Verify hosted timing under .3.`
+  Verification: `Both matched release builds, the baseline and sample-duration tests, full local gate, C ABI package tests, and Book checks passed. Comparative timing awaits the hosted run.`
+  Commit: `RGX-PUBLICATION.13 Use matched benchmark drivers and longer samples`
+
 ## Current frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `RGX-PUBLICATION.3` | `pending` | Publish the workspace isolation repair and confirm both hosted workflows. |
+| 1 | `RGX-PUBLICATION.3` | `pending` | Publish the matched benchmark repair and confirm both hosted workflows. |
 
 ## Decisions
 
@@ -133,6 +140,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 ## Open questions
 
 - LinkedSpec's new commit and downstream verification are pending its maintainer's reply.
+- [RUNTIME-REMEASURE.3](RUNTIME-REMEASURE.md) owns representative matching inputs for the four generic text cases, alongside the existing no-match measurements. It is scheduled after hosted recovery.
 
 ## Blockers
 
@@ -161,6 +169,9 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 | `2026-12-06` | `.12` | [Regression job on f2acf29](https://github.com/rdje/rgx/actions/runs/47655310947/job/146100297075) | The candidate bootstrap passed. The reference bootstrap reached its first Cargo invocation, which named the outer RGX manifest as the workspace for the inner parser package. |
 | `2026-12-06` | `.12` | `cargo metadata --offline` on a disposable nested Cargo workspace with the reference layout | Reproduced the exact outer-workspace error before the exclusion. After the change, Cargo resolved the parser as standalone, the reference as its own workspace, and the five existing RGX workspace members. The synthetic sources and outputs were removed. [Cargo workspace exclusion](https://doc.rust-lang.org/cargo/reference/workspaces.html#the-members-and-exclude-fields) |
 | `2026-12-06` | `.12` | `./scripts/run-local-ci.sh`, `cargo test -p rgx-capi`, `mdbook build book`, and `./scripts/check-book-examples.sh` | The full local gate, C ABI package tests, and Book checks passed with the reference exclusion. |
+| `2026-12-06` | `.13` | [Regression job on 0ef0afc](https://github.com/rdje/rgx/actions/runs/47659932236/job/146114902748) report and generated reference | Both RGX builds used Rust 1.95 and system PCRE2 10.46 on the same x86_64 runner. The character-class and capture-group first-match timings were approximately 23 ns versus 13 ns and 21 ns versus 13 ns. All other cases, including both corresponding `find_all` cases, were within tolerance. |
+| `2026-12-06` | `.13` | Inspect the benchmark inputs and compare engine paths between `f6e5acd` and `0ef0afc` | Both flagged inputs exercise no-match paths. The benchmark's 10,000 calls represent just 0.13–0.23 ms per sample in those cases. The engine entry points and fixture source are identical across revisions. The CI builds used different versions of the measurement harness. |
+| `2026-12-06` | `.13` | Workflow harness copy verified byte for byte, two locked release builds, `cargo test --locked -p rgx-bench --bin regression_check`, full local gate, C ABI package tests, and Book checks | Both revisions built the matched harness successfully. The new sampling floor and baseline-validation tests passed. Local comparative timing was deferred while peer verification ran. |
 
 ## Commit log
 
@@ -177,6 +188,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 | `.10` | `RGX-PUBLICATION.10 Allow the full Criterion capture to finish` | Separate the cold build and measurement under a 75-minute budget |
 | `.11` | `RGX-PUBLICATION.11 Use the published pre-fix benchmark reference` | Use the supported published bootstrap and separate the parser steps |
 | `.12` | `RGX-PUBLICATION.12 Isolate the reference parser workspace` | Keep the inner parser package independent of the outer RGX workspace |
+| `.13` | `RGX-PUBLICATION.13 Use matched benchmark drivers and longer samples` | Share fixtures and driver source and require a 5 ms sample duration |
 
 ## Changelog
 

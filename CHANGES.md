@@ -14,6 +14,10 @@ This is the living progress ledger for rgx.
 - Notes/impact:
 
 ## Entries
+### 2026-12-06 - Stabilize the same-run benchmark measurements (RGX-PUBLICATION.13)
+- The reference and candidate build the same benchmark driver and fixtures. Each measurement retains 11 samples and now runs batches until each sample covers at least 5 milliseconds. The 14-case, 20% regression check uses the resulting medians.
+- Documented that the four generic text fixtures measure rejection. `RUNTIME-REMEASURE.3` owns successful-match fixture coverage after hosted recovery.
+
 ### 2026-12-06 - Isolate the benchmark parser workspace (RGX-PUBLICATION.12)
 - The candidate Cargo workspace excludes the parser package inside the benchmark reference checkout. Cargo now resolves that package separately when bootstrapping the reference.
 

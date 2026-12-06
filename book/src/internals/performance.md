@@ -47,8 +47,10 @@ Older versions of this chapter would have shown a very different story. Before t
 The trend capture writes artifacts to `target/benchmark-trends/` including mode-scoped latest snapshots, rolling history, cross-mode overviews, and label-paired quick/full summaries. Each run is tagged with the git revision, so when we see a regression we can bisect to the commit that caused it.
 
 GitHub CI checks `find_first` and `find_all` on seven patterns. It builds RGX at
-the published reference `f6e5acd` and at the candidate revision, then
-measures both on the same runner with the same compiler and system dependencies.
+the published reference `f6e5acd` and at the candidate revision. Both executables
+use the candidate's benchmark driver and fixtures. The job runs them on the same
+runner with the same compiler and system dependencies. It reports the median of
+11 samples per engine and case, each timed for at least 5 milliseconds.
 Each case fails the check when the candidate's RGX-to-PCRE2 ratio exceeds the
 reference ratio by more than 20%. The job uploads its generated reference and
 report from `target/benchmark-regression/`.
@@ -59,9 +61,13 @@ bootstrap in a nested checkout. The current comparison uses the pre-fix revision
 build each parser independently. The report identifies the two revisions it
 measures.
 
+The character-class, alternation, capture-group, and URL fixtures currently
+exercise rejection on generic text. Their timings describe no-match searches.
+
 For a local comparison, build `regression_check` in release mode at both
-revisions. From the repository root, run the two executables with the same
-reference path. This example uses a reference checkout at `tmp/benchmark-reference`.
+revisions from the same benchmark sources. From the repository root, run the two
+executables with the same reference path. This example uses a reference checkout
+at `tmp/benchmark-reference`.
 
 ```bash
 tmp/benchmark-reference/target/release/regression_check \

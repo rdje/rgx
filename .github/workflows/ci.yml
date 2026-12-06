@@ -128,6 +128,11 @@ jobs:
           path: tmp/benchmark-reference
           submodules: recursive
 
+      - name: Use the same benchmark harness for both revisions
+        run: |
+          cp rgx-bench/src/lib.rs tmp/benchmark-reference/rgx-bench/src/lib.rs
+          cp rgx-bench/src/bin/regression_check.rs tmp/benchmark-reference/rgx-bench/src/bin/regression_check.rs
+
       - name: Install system dependencies
         run: |
           sudo apt-get update

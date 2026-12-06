@@ -6,7 +6,7 @@
 - Status: `blocked`
 - Roadmap lane: `Next — Performance validation loop (task #57)`
 - Created: `2026-06-15`
-- Last updated: `2026-06-15`
+- Last updated: `2026-12-06`
 - Owner: repo-local workflow
 
 ## Goal
@@ -35,7 +35,7 @@ user-facing runtime figures are fresh, not the known-stale pre-TDFA
 - ID: `RUNTIME-REMEASURE`
   Status: `blocked`
   Goal: `Fresh, trustworthy runtime numbers in the Book.`
-  Children: `RUNTIME-REMEASURE.1`, `RUNTIME-REMEASURE.2`
+  Children: `RUNTIME-REMEASURE.1`, `RUNTIME-REMEASURE.2`, `RUNTIME-REMEASURE.3`
 
 - ID: `RUNTIME-REMEASURE.1`
   Status: `blocked`
@@ -51,12 +51,20 @@ user-facing runtime figures are fresh, not the known-stale pre-TDFA
   Verification: `pending`
   Commit: `pending`
 
+- ID: `RUNTIME-REMEASURE.3`
+  Status: `deferred`
+  Goal: `Add representative successful-match inputs for the four benchmark patterns that currently use generic text.`
+  Acceptance: `Use generate_test_data(1_024, pattern) to reproduce zero matches for character_class, alternation, capture_groups, and url_simple. Add inputs with documented match counts or captures for those patterns and keep the existing no-match workloads. Label both kinds in reports and the Book. Verify that RGX and PCRE2 agree on the added fixtures before measuring performance.`
+  Verification: `Quality issue confirmed in the hosted CI investigation. The generic fixture describes rejection latency and lacks successful-match coverage for these patterns.`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | — | `RUNTIME-REMEASURE.1` | `blocked` | Needs a quiescent machine. |
 | 2 | `RUNTIME-REMEASURE.2` | `pending` | Depends on `.1`'s fresh numbers. |
+| 3 | `RUNTIME-REMEASURE.3` | `deferred` | Verify matching inputs after hosted CI recovery and keep the current rejection cases. |
 
 ## Decisions
 
@@ -82,6 +90,7 @@ user-facing runtime figures are fresh, not the known-stale pre-TDFA
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
 | `2026-06-15` | — | tree created; no leaf executed | `n/a` |
+| `2026-12-06` | `.3` | Reproduced the four no-match fixture cases during the [hosted benchmark investigation](RGX-PUBLICATION.md) | Scheduled representative positive inputs after hosted recovery. |
 
 ## Commit Log
 
