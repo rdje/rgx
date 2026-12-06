@@ -60,7 +60,7 @@ Every open roadmap lane is now tree-owned (`TASKTREE-ADOPT.2`, 2026-06-15).
 | Next — perf validation loop | [`RUNTIME-REMEASURE`](docs/tasks/RUNTIME-REMEASURE.md) | `blocked` | needs a quiescent machine (task #57) |
 | Later — language bindings (A9) | [`A9-BINDINGS`](docs/tasks/A9-BINDINGS.md) | `deferred` | pending a demand signal |
 | Later — crates.io release | [`RELEASE-CRATESIO`](docs/tasks/RELEASE-CRATESIO.md) | `parked` | user is the trigger |
-| Publication and hosted validation | [`RGX-PUBLICATION`](docs/tasks/RGX-PUBLICATION.md) | `active` | `.2` — restore hosted checkout after publishing the recursive-match fix |
+| Publication and hosted validation | [`RGX-PUBLICATION`](docs/tasks/RGX-PUBLICATION.md) | `blocked` | `.3` — verify hosted CI and the Book after the next authorized push |
 | Repository integrity — generated output | [`GENERATED-ARTIFACTS`](docs/tasks/GENERATED-ARTIFACTS.md) | `active` | `.2` — stop staging the derived Knowledge Map |
 | Governance — two-track docs: measured Book↔code drift | [`BOOK-DRIFT-SYNC`](docs/tasks/BOOK-DRIFT-SYNC.md) | `active` | `.2` — decide how to prevent architecture-claim drift |
 | Governance — doctrine enforcement (4th portable architecture) | [`DOCTRINE-ADOPT`](docs/tasks/DOCTRINE-ADOPT.md) | `active` | `.2` — the evidence archetype (`.1` shipped: driver + 7 doctrines gated at E3+E4) |
@@ -71,6 +71,7 @@ Shipped lanes remain recorded in `CHANGES.md` / `RUST_CODEBASE_ANALYSIS.md`.
 
 ## Latest Completed Slice
 
+- `2026-12-06` — `RGX-PUBLICATION.2`: Removed the legacy checkout override from CI and Book workflows. Public access to the pinned revisions and the local gate passed. Hosted verification awaits publication.
 - `2026-12-06` — `RGX-PUBLICATION.1`: Recorded the 500-commit push cadence. LinkedSpec confirmed it can fetch the published RGX revision `bd49eab`.
 - `2026-12-06` — `RECURSION-CLASS-PREFIX.1`: Fixed two LinkedSpec recursive match failures. The nine-case downstream replay, 21 public smoke tests, C ABI package tests, and PCRE2 conformance gate passed.
 - `2026-12-06` — `GENERATED-ARTIFACTS.1`: Adopted the generated-output policy and recorded the daily cleanup. The task tree owns the tracked-index, header, and capture migrations.

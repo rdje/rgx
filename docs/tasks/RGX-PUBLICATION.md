@@ -3,7 +3,7 @@
 ## Metadata
 
 - Tree ID: `RGX-PUBLICATION`
-- Status: `active`
+- Status: `blocked`
 - Roadmap lane: Publication and hosted validation
 - Created: `2026-12-06`
 - Last updated: `2026-12-06`
@@ -27,7 +27,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 ## Task tree
 
 - ID: `RGX-PUBLICATION`
-  Status: `active`
+  Status: `blocked`
   Goal: `Keep the publication workflow reproducible and in sync with the director's cadence.`
   Children: `RGX-PUBLICATION.1`, `RGX-PUBLICATION.2`, `RGX-PUBLICATION.3`
 
@@ -39,11 +39,11 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
   Commit: `RGX-PUBLICATION.1 Set the 500-commit push cadence`
 
 - ID: `RGX-PUBLICATION.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Restore checkout in the CI and Book workflows using GitHub Actions' built-in repository credential.`
   Acceptance: `The CI and Book workflows no longer select the legacy override. Validate the workflow shape, confirm public HTTPS access, and run the local commit checks.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `All four checkout steps use action defaults. Public repository and pin checks, the Book render, and the local gate passed.`
+  Commit: `RGX-PUBLICATION.2 Restore default hosted checkout`
 
 - ID: `RGX-PUBLICATION.3`
   Status: `blocked`
@@ -54,9 +54,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 
 ## Current frontier
 
-| Order | Leaf | Status | Why next |
-| --- | --- | --- | --- |
-| 1 | `RGX-PUBLICATION.2` | `pending` | All hosted jobs stopped at checkout before running their tests. |
+`RGX-PUBLICATION.3` is the next leaf when the checkout repair reaches `origin/main`.
 
 ## Decisions
 
@@ -77,13 +75,14 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 | --- | --- | --- | --- |
 | `2026-12-06` | `.1` | `git push origin refs/heads/main:refs/heads/main` and anonymous HTTPS `git ls-remote` | Confirmed `bd49eab4bcedd40c051837fec8d673cc5e49978a` on `refs/heads/main`. The local gate, C ABI package tests, and pre-push trend capture passed. |
 | `2026-12-06` | `.2` | Hosted job steps and fetch logs for [CI](https://github.com/rdje/rgx/actions/runs/47628603904) and [Deploy Book](https://github.com/rdje/rgx/actions/runs/47628603912) | Root RGX checkout failed before submodule updates or tests. The configured legacy override takes precedence over GitHub's built-in credential. Anonymous HTTPS checkout of RGX and PGEN succeeds. |
+| `2026-12-06` | `.2` | Workflow YAML structure, public revision checks, `mdbook build book`, and `RGX_SKIP_BENCH_TRENDS=1 ./scripts/run-local-ci.sh` | The three CI checkout steps and the Book checkout step retained recursive submodule checkout and repository read permission. The exact PGEN and PCRE2 revisions were publicly available. Pages reports a workflow source, and the local gate passed. [Checkout action inputs](https://github.com/actions/checkout/blob/v4/action.yml) |
 
 ## Commit log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
 | `.1` | `RGX-PUBLICATION.1 Set the 500-commit push cadence` | Cadence and handoff |
-| `.2` | `pending` | Hosted checkout repair |
+| `.2` | `RGX-PUBLICATION.2 Restore default hosted checkout` | Hosted checkout configuration and corresponding documentation. Remote verification awaits the next authorized push. |
 
 ## Changelog
 

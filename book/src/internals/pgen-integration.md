@@ -26,11 +26,11 @@ The decision to externalize the parser was not obvious. Here is the case for it:
 
 **5. RGX's parser code does not need to be world-class.** If we wrote our own parser, it would need hand-written recursive descent with careful error recovery. Instead, RGX has a thin adapter layer (`parsing.rs`, ~a few hundred lines) that translates PGEN's output into RGX's AST. The hard work of tokenization, error recovery, and ambiguity resolution lives in PGEN.
 
-The case against this arrangement is real too: RGX takes a dependency on a separate private repository, and "hosted CI on a private repo with a private submodule" required extra plumbing. We live with that tradeoff because the correctness wins are larger than the operational cost.
+The separate PGEN repository adds a parser bootstrap step on a fresh checkout. RGX pins the parser revision so downstream builds can reproduce the integration.
 
 ## The integration contract
 
-The contract lives at the repository root as `PGEN_REGEX_PARSER_INTEGRATION_CONTRACT.md`. It is the authoritative document for what crosses the boundary. In practice, the contract covers:
+The contract is `subs/pgen/docs/contracts/PGEN_REGEX_PARSER_INTEGRATION_CONTRACT.md` in an initialized RGX checkout. It is the authoritative document for what crosses the boundary. In practice, the contract covers:
 
 - **AST node shapes.** PGEN promises to emit nodes whose structure RGX can walk. The RGX-side `parsing.rs` adapter expects specific variants.
 - **Source positions.** Every PGEN node carries `byte_offset`, `line`, and `column`. RGX uses these for compile-time error messages with caret highlighting (the B9 backlog item).

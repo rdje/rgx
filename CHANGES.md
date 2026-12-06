@@ -14,6 +14,10 @@ This is the living progress ledger for rgx.
 - Notes/impact:
 
 ## Entries
+### 2026-12-06 - Restore default hosted checkout (RGX-PUBLICATION.2)
+- The CI and Book workflows now use GitHub Actions' default repository credential and recursively fetch the public submodules.
+- Workflow structure, public revision access, Book render, and the local gate passed. Hosted verification awaits the next authorized push.
+
 ### 2026-12-06 - Record the RGX publication cadence (RGX-PUBLICATION.1)
 - RGX publishes when `main` reaches 500 commits ahead of `origin/main`. Earlier publication requires explicit approval.
 - Published the independently verified LinkedSpec fix at `bd49eab` on `main` before this cadence took effect. LinkedSpec confirmed the revision is available. The hosted checkout issue has its own repair leaf.

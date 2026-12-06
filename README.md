@@ -233,7 +233,7 @@ That submodule-backed path now covers:
 - and it intentionally avoids the flakier umbrella `cargo test --workspace` path, which has shown intermittent hangs while rebuilding the submodule-backed `pgen` dependency
 
 Fresh clones should use `git clone --recurse-submodules ...` or run `git submodule update --init --recursive` before building.
-As of 2026-05-18 both `rdje/rgx` and the `rdje/pgen` submodule are **public**, so a plain `--recurse-submodules` clone works for everyone and hosted CI's default `GITHUB_TOKEN` can read `rdje/pgen`. The `RGX_SUBMODULES_TOKEN` secret is retained only as an optional fallback (the `.github/workflows/*` `token:` expressions prefer it when set, else fall back to `github.token`) and is no longer required.
+RGX and its PGEN and PCRE2 submodules are public. Hosted CI uses the checkout action’s default repository credential.
 
 Tracing examples:
 ```bash

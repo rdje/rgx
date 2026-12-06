@@ -243,10 +243,10 @@ Live forward-looking tracker for rgx.
 - Status: `done` (2026-05-18)
 - Resolution: the user turned `rdje/rgx` (and `rdje/pgen`) **public** and re-enabled GitHub Actions + Pages. Public repos get Pages for free, so the original "blocked pending GitHub Pro" rationale is obsolete (not merely satisfied).
 - Shipped:
-  - `.github/workflows/book.yml` restored from git history (`3ded2e3^`), modernised: mdBook pin `v0.4.40` → `v0.5.2` (the version verified to build the current book sources clean locally). Uses the current Pages-via-Actions pattern (`upload-pages-artifact@v3` + `deploy-pages@v4` + `github-pages` environment); checks out **without** submodules (the book is pure markdown — no cargo, no `subs/pgen`).
+  - `.github/workflows/book.yml` restored from git history (`3ded2e3^`) with mdBook v0.5.2 and Pages deployment through Actions. Since `c09c836`, the workflow checks out the public submodules and runs the Rust examples before building the Book.
   - `book/book.toml` gains `site-url = "/rgx/"` so absolute links + the generated 404 page resolve correctly under the project-Pages subpath.
   - `.github/workflows/book.yml` added to `scripts/check-ci-paths.sh` `required_paths`.
-- Remaining (repo settings, user action): confirm Pages → Source: "GitHub Actions" in repo settings. The book then publishes to `https://rdje.github.io/rgx` on every push to `main` touching `book/**`.
+- Pages uses GitHub Actions as its source and deploys after a successful Book workflow on `main`. The hosted checkout follow-up is tracked in [`RGX-PUBLICATION`](docs/tasks/RGX-PUBLICATION.md).
 
 ### Public release preparation
 - Priority: `high` once codebase is ready

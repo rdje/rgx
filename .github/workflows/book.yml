@@ -4,8 +4,8 @@ name: Deploy Book
 # GitHub Pages (was removed in 3ded2e3 "until GitHub Pro"). This is
 # the current Pages-via-Actions pattern (upload-pages-artifact +
 # deploy-pages + the github-pages environment) — no gh-pages branch.
-# The book is pure mdBook markdown, so this job needs neither cargo
-# nor the private subs/pgen submodule.
+# The build checks Rust examples against the public PGEN-backed RGX build
+# before rendering and deploying the Book.
 
 on:
   push:
@@ -36,7 +36,6 @@ jobs:
           # Examples are verified before deploy (next steps), which
           # needs rgx-core to build → the pgen submodule.
           submodules: recursive
-          token: ${{ secrets.RGX_SUBMODULES_TOKEN != '' && secrets.RGX_SUBMODULES_TOKEN || github.token }}
 
       - name: Install system dependencies
         run: |

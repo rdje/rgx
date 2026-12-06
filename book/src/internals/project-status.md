@@ -115,7 +115,7 @@ Before RGX tags v0.1.0 and publishes to crates.io, a handful of things need to h
 - [ ] Contribution guidelines — `CONTRIBUTING.md` with PR process, test requirements, and style rules.
 - [ ] Public README polish — the current README is internal-facing; the public version should be user-facing.
 - [ ] Crates.io metadata — description, keywords, categories, README paths in every `Cargo.toml`.
-- [ ] Documentation publication — `cargo doc` for rgx-core on docs.rs, plus the mdBook on GitHub Pages (currently blocked by Pro-subscription requirement for private repos).
+- [ ] Publish the crate reference on docs.rs. The existing GitHub Pages workflow builds the Book after verifying its examples.
 - [ ] Changelog cleanup — `CHANGES.md` entries reorganized into a release-oriented format.
 - [ ] Security disclosure policy — `SECURITY.md` explaining how to report vulnerabilities.
 - [ ] Tag v0.1.0 — once everything above is green.
@@ -124,14 +124,14 @@ None of these are blockers for using the code. They are blockers for calling it 
 
 ## The PGEN dependency
 
-Every RGX build depends on PGEN. The current state:
+The default RGX build uses PGEN. The current state:
 
 - **Version:** 1.1.106 (integration contract 1.1.109)
 - **Commit:** `d9d41c28`
 - **Integration:** `subs/pgen` git submodule
 - **Workflow:** `git submodule update --init --recursive` on fresh clones, or `git clone --recurse-submodules`
 
-PGEN is a private repository. Hosted CI that cannot read it needs a `RGX_SUBMODULES_TOKEN` secret. The default `GITHUB_TOKEN` works for the main repository but does not automatically have read access to PGEN.
+The RGX and PGEN repositories are public. Hosted CI uses GitHub's built-in repository credential for RGX and fetches the submodules over their public HTTPS URLs.
 
 When PGEN ships a new release, the process is:
 
