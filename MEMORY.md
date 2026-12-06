@@ -17,8 +17,8 @@ carried forward.
 
 ## Current state (OVERWRITE this block each update — do not append)
 - latest_commit: `git log -1 --oneline`.
-- active_work_unit: `PCRE2-1047-SYNTAX` → `.1` (audit the existing returned-capture implementation against its acceptance criteria). `origin/main` serves `bd49eab`, and LinkedSpec owns its pending pin update.
-- next_action: Reconcile the stale capture-return frontier and record when to compare a newer PCRE2 corpus. `GENERATED-ARTIFACTS.2` remains scheduled. Push when `main` reaches 500 commits ahead of `origin/main` or with an explicit earlier exception.
-- in_flight_uncommitted: none after the hosted checkout repair commit.
-- blockers: hosted verification awaits the next authorized push. A quiet runtime benchmark window is pending REASONBRAID coordination. Local checks use `PKG_CONFIG_PATH="$PWD/tmp/native/lua-5.4.9/pkgconfig"` and the ignored Cargo cache under `tmp/cargo`.
+- active_work_unit: `RGX-PUBLICATION` → `.3` (publish and verify the checkout repair). LinkedSpec owns its pending RGX pin update.
+- next_action: Push the tested checkout repair under the CI-recovery exception and monitor both hosted workflows. After green, resume the 500-commit cadence and the `PCRE2-1047-SYNTAX.1` status audit.
+- in_flight_uncommitted: none after the recovery-policy commit.
+- blockers: a quiet runtime benchmark window is pending REASONBRAID coordination. Local checks use `PKG_CONFIG_PATH="$PWD/tmp/native/lua-5.4.9/pkgconfig"` and the ignored Cargo cache under `tmp/cargo`.
 - References: `docs/tasks/DOCTRINE-ADOPT.md` orders `.3` before `.2` despite the stale index. The pinned PGEN contract and conformance baseline are recorded in the Book's integration and conformance chapters. The whole-attempt safety budget is documented in `docs/knowledge/vm-limits-whole-attempt.md`.

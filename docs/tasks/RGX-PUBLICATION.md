@@ -3,7 +3,7 @@
 ## Metadata
 
 - Tree ID: `RGX-PUBLICATION`
-- Status: `blocked`
+- Status: `active`
 - Roadmap lane: Publication and hosted validation
 - Created: `2026-12-06`
 - Last updated: `2026-12-06`
@@ -27,9 +27,9 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 ## Task tree
 
 - ID: `RGX-PUBLICATION`
-  Status: `blocked`
+  Status: `active`
   Goal: `Keep the publication workflow reproducible and in sync with the director's cadence.`
-  Children: `RGX-PUBLICATION.1`, `RGX-PUBLICATION.2`, `RGX-PUBLICATION.3`
+  Children: `RGX-PUBLICATION.1`, `RGX-PUBLICATION.2`, `RGX-PUBLICATION.3`, `RGX-PUBLICATION.4`
 
 - ID: `RGX-PUBLICATION.1`
   Status: `done`
@@ -46,19 +46,29 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
   Commit: `RGX-PUBLICATION.2 Restore default hosted checkout`
 
 - ID: `RGX-PUBLICATION.3`
-  Status: `blocked`
+  Status: `pending`
   Goal: `Confirm hosted CI and the Book deployment on the published checkout repair.`
-  Acceptance: `The repair is published under the cadence or an explicit exception. Both hosted workflows complete and the deployed Book serves the corrected chapter.`
+  Acceptance: `The repair is published under the CI-recovery exception. Both hosted workflows complete and the deployed Book serves the corrected chapter.`
   Verification: `pending`
   Commit: `pending`
 
+- ID: `RGX-PUBLICATION.4`
+  Status: `done`
+  Goal: `Record the director's automatic exception for pushes that restore failed GitHub CI.`
+  Acceptance: `The agent instructions, commit contract, and Book describe the exception and the return to the 500-commit cadence.`
+  Verification: `Checked the policy text and built the Book. The example and repository checks passed.`
+  Commit: `RGX-PUBLICATION.4 Authorize CI recovery pushes`
+
 ## Current frontier
 
-`RGX-PUBLICATION.3` is the next leaf when the checkout repair reaches `origin/main`.
+| Order | Leaf | Status | Why next |
+| --- | --- | --- | --- |
+| 1 | `RGX-PUBLICATION.3` | `pending` | Publish the tested repair and confirm both hosted workflows. |
 
 ## Decisions
 
 - `2026-12-06`: Push RGX when `main` reaches 500 commits ahead of `origin/main` after verifying the outgoing range and running full local CI. The director can authorize an earlier push explicitly.
+- `2026-12-06`: A failed GitHub CI run opens an exception for verified recovery pushes. The regular cadence resumes when the required hosted checks pass.
 - `2026-12-06`: The exceptional push published `bd49eab4bcedd40c051837fec8d673cc5e49978a` on `origin/main`. LinkedSpec independently confirmed the exact published SHA and owns updating its RGX pin and verifying removal of the temporary matcher.
 
 ## Open questions
@@ -67,7 +77,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 
 ## Blockers
 
-- `.3` requires the checkout repair to reach the remote under the 500-commit cadence or an explicit exception.
+- None for `.3`. The failed hosted run activates the authorized recovery exception.
 
 ## Verification log
 
@@ -83,6 +93,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 | --- | --- | --- |
 | `.1` | `RGX-PUBLICATION.1 Set the 500-commit push cadence` | Cadence and handoff |
 | `.2` | `RGX-PUBLICATION.2 Restore default hosted checkout` | Hosted checkout configuration and corresponding documentation. Remote verification awaits the next authorized push. |
+| `.4` | `RGX-PUBLICATION.4 Authorize CI recovery pushes` | Record the CI-recovery exception |
 
 ## Changelog
 

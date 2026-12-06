@@ -73,6 +73,7 @@ another tree or `LIVE_ACHIEVEMENT_STATUS.md` names a different immediate lane.
 
 | Tree | File | Status | Current frontier | Roadmap lane |
 | --- | --- | --- | --- | --- |
+| `RGX-PUBLICATION` | [tasks/RGX-PUBLICATION.md](tasks/RGX-PUBLICATION.md) | `active` | `RGX-PUBLICATION.3` (publish and verify the hosted checkout repair) | Publication and hosted validation |
 | `GENERATED-ARTIFACTS` | [tasks/GENERATED-ARTIFACTS.md](tasks/GENERATED-ARTIFACTS.md) | `active` | `GENERATED-ARTIFACTS.2` (stop staging the derived Knowledge Map) | Repository integrity and reproducible builds |
 | `BOOK-DRIFT-SYNC` | [tasks/BOOK-DRIFT-SYNC.md](tasks/BOOK-DRIFT-SYNC.md) | `active` | `BOOK-DRIFT-SYNC.2` (decide how to prevent architecture-claim drift) | Governance / process — two-track docs; the Book is the director's review surface |
 | `DOCTRINE-ADOPT` | [tasks/DOCTRINE-ADOPT.md](tasks/DOCTRINE-ADOPT.md) | `active` | `DOCTRINE-ADOPT.2` (evidence archetype) | Governance / process — 4th portable architecture |
@@ -88,7 +89,6 @@ Captured and tree-owned, but not PNT-eligible until their condition clears.
 
 | Tree | File | Status | Condition to re-activate |
 | --- | --- | --- | --- |
-| `RGX-PUBLICATION` | [tasks/RGX-PUBLICATION.md](tasks/RGX-PUBLICATION.md) | `blocked` | `.3` verifies the hosted checkout repair after a cadence push or explicit exception |
 | `RUNTIME-REMEASURE` | [tasks/RUNTIME-REMEASURE.md](tasks/RUNTIME-REMEASURE.md) | `blocked` | A quiescent machine for a trustworthy benchmark capture (task #57) |
 | `A9-BINDINGS` | [tasks/A9-BINDINGS.md](tasks/A9-BINDINGS.md) | `deferred` | A real user/use-case pulling for a specific binding (Phase 0/1 shipped) |
 | `RELEASE-CRATESIO` | [tasks/RELEASE-CRATESIO.md](tasks/RELEASE-CRATESIO.md) | `parked` | Explicit user authorization (`project_release_strategy`) |

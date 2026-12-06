@@ -14,6 +14,9 @@ This is the living progress ledger for rgx.
 - Notes/impact:
 
 ## Entries
+### 2026-12-06 - Record the CI-recovery push exception (RGX-PUBLICATION.4)
+- A failed GitHub CI run authorizes verified recovery pushes. The regular 500-commit cadence resumes when the hosted checks pass.
+
 ### 2026-12-06 - Restore default hosted checkout (RGX-PUBLICATION.2)
 - The CI and Book workflows now use GitHub Actions' default repository credential and recursively fetch the public submodules.
 - Workflow structure, public revision access, Book render, and the local gate passed. Hosted verification awaits the next authorized push.

@@ -72,7 +72,7 @@ Follow `COMMIT.md` exactly. The critical step most likely to be skipped:
 
 ## Git discipline
 
-- Push RGX when `main` reaches 500 commits ahead of `origin/main`, after the checks in `COMMIT.md`. An earlier push requires explicit user approval.
+- Push RGX when `main` reaches 500 commits ahead of `origin/main`, after the checks in `COMMIT.md`. A failed GitHub CI run authorizes verified recovery pushes until the required hosted checks pass. The user can also explicitly authorize an earlier push.
 - Never amend published commits without asking.
 - Never force-push.
 

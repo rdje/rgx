@@ -60,7 +60,7 @@ Every open roadmap lane is now tree-owned (`TASKTREE-ADOPT.2`, 2026-06-15).
 | Next — perf validation loop | [`RUNTIME-REMEASURE`](docs/tasks/RUNTIME-REMEASURE.md) | `blocked` | needs a quiescent machine (task #57) |
 | Later — language bindings (A9) | [`A9-BINDINGS`](docs/tasks/A9-BINDINGS.md) | `deferred` | pending a demand signal |
 | Later — crates.io release | [`RELEASE-CRATESIO`](docs/tasks/RELEASE-CRATESIO.md) | `parked` | user is the trigger |
-| Publication and hosted validation | [`RGX-PUBLICATION`](docs/tasks/RGX-PUBLICATION.md) | `blocked` | `.3` — verify hosted CI and the Book after the next authorized push |
+| Publication and hosted validation | [`RGX-PUBLICATION`](docs/tasks/RGX-PUBLICATION.md) | `active` | `.3` — publish under the CI-recovery exception and verify CI and the Book |
 | Repository integrity — generated output | [`GENERATED-ARTIFACTS`](docs/tasks/GENERATED-ARTIFACTS.md) | `active` | `.2` — stop staging the derived Knowledge Map |
 | Governance — two-track docs: measured Book↔code drift | [`BOOK-DRIFT-SYNC`](docs/tasks/BOOK-DRIFT-SYNC.md) | `active` | `.2` — decide how to prevent architecture-claim drift |
 | Governance — doctrine enforcement (4th portable architecture) | [`DOCTRINE-ADOPT`](docs/tasks/DOCTRINE-ADOPT.md) | `active` | `.2` — the evidence archetype (`.1` shipped: driver + 7 doctrines gated at E3+E4) |

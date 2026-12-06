@@ -134,6 +134,10 @@ Commit each completed leaf as usual. Push when `main` reaches **500 commits
 ahead of `origin/main`**. The director authorizes that push at the threshold
 and can explicitly authorize an earlier push.
 
+A failed GitHub CI run authorizes recovery pushes before the threshold. Verify
+each fix locally, push it, and monitor the affected workflows. Resume the
+500-commit cadence when the required hosted checks are green.
+
 Refresh the remote reference and check `git rev-list --left-right --count
 origin/main...main`. The second number is the local commits ahead. Before
 pushing, verify a clean tree, inspect the unpublished range for generated
