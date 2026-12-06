@@ -14,6 +14,9 @@ This is the living progress ledger for rgx.
 - Notes/impact:
 
 ## Entries
+### 2026-12-06 - Allow the cold workspace gate to finish (RGX-PUBLICATION.7)
+- The workspace job now allows 75 minutes. The previous cold run spent over 18 minutes on checkout and setup before reaching the full test gate and hitting the 45-minute job limit.
+
 ### 2026-12-06 - Preserve benchmark failures in GitHub CI (RGX-PUBLICATION.6)
 - Benchmark steps use the explicit Bash shell so a failed benchmark command fails its step even when `tee` successfully writes the report. Criterion diagnostics remain visible in the job log.
 

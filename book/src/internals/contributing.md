@@ -72,11 +72,10 @@ RGX publishes `main` at a cadence of 500 commits ahead of `origin/main`.
 When a required GitHub workflow fails, verified recovery pushes can proceed
 until the checks pass. Maintainers can also authorize an earlier push.
 
-The two hosted benchmark jobs have the same 45-minute budget as the workspace
-job. On a fresh runner, that budget includes fetching the submodules, generating
-the PGEN parser, and compiling the release build before measuring RGX against
-PCRE2.
-Each job captures a benchmark report and fails the check if the benchmark
+The hosted workspace job allows 75 minutes for a fresh checkout, PGEN parser
+generation, and the full test and feature matrix. Each benchmark job allows
+45 minutes for setup, the release build, and measuring RGX against PCRE2.
+Each benchmark job captures a report and fails the check if the benchmark
 command exits with an error.
 
 ## Task-tree governance (the Code-Change Doctrine)

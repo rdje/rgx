@@ -74,18 +74,17 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
   Commit: `RGX-PUBLICATION.6 Preserve benchmark exit status`
 
 - ID: `RGX-PUBLICATION.7`
-  Status: `pending`
+  Status: `done`
   Goal: `Allow the full hosted workspace gate to finish on a cold runner.`
   Acceptance: `Set a cold-run job budget based on the observed workspace run. Keep the same gate command and checks. Verify the YAML, local gate, and hosted result.`
-  Verification: `GitHub reported that the workspace job reached its 45-minute timeout during the local CI script on 1ec8687.`
-  Commit: `pending`
+  Verification: `Parsed YAML comparison, full local gate, C ABI package tests, and Book checks passed. Hosted confirmation is tracked in .3.`
+  Commit: `RGX-PUBLICATION.7 Allow the cold workspace gate to finish`
 
 ## Current frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `RGX-PUBLICATION.7` | `pending` | Repair the hosted workspace timeout before pushing. |
-| 2 | `RGX-PUBLICATION.3` | `pending` | Confirm both hosted workflows after the CI repairs. |
+| 1 | `RGX-PUBLICATION.3` | `pending` | Publish the verified CI repairs and confirm both hosted workflows. |
 
 ## Decisions
 
@@ -93,6 +92,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 - `2026-12-06`: A failed GitHub CI run opens an exception for verified recovery pushes. The regular cadence resumes when the required hosted checks pass.
 - `2026-12-06`: The exceptional push published `bd49eab4bcedd40c051837fec8d673cc5e49978a` on `origin/main`. LinkedSpec independently confirmed the exact published SHA and owns updating its RGX pin and verifying removal of the temporary matcher.
 - `2026-12-06`: Use the workspace job's 45-minute limit for both benchmark jobs. All three include recursive checkout and generation of the pinned parser before executing RGX checks.
+- `2026-12-06`: Raise workspace checks to 75 minutes after the 45-minute cold run timed out during the gate. The additional 30 minutes allows the whole feature matrix to run after the observed 18m24s of setup.
 
 ## Open questions
 
@@ -114,6 +114,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 | `2026-12-06` | `.6` | `/bin/bash -e` versus `/bin/bash --noprofile --norc -eo pipefail`, running `false \| tee /dev/null` | The default shell used by both benchmark jobs returned 0 for the failed command. Explicit Bash returned 1. This can hide a build or benchmark regression failure. [GitHub Actions shell behavior](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idstepsshell) |
 | `2026-12-06` | `.6` | Both parsed workflow scripts with a stand-in `cargo` returning 0 and 42, `./scripts/run-local-ci.sh`, `cargo test -p rgx-capi`, and `mdbook build book` | Both steps preserved the benchmark's exit status and wrote the report. The local gate, C ABI package tests, and Book build passed. |
 | `2026-12-06` | `.7` | Compare [timed-out workspace job](https://github.com/rdje/rgx/actions/runs/47631113530/job/146023638310) with [previous green CI](https://github.com/rdje/rgx/actions/runs/27547375836) | The cold job spent 18m24s in setup and 26m52s in the test gate before GitHub cancelled it. The previous green job spent 6m38s in setup and 19m43s running the gate. |
+| `2026-12-06` | `.7` | Parsed YAML comparison, `./scripts/run-local-ci.sh`, `cargo test -p rgx-capi`, `mdbook build book`, and `./scripts/check-book-examples.sh` | Only the workspace job time limit changed. The full local gate including trend capture, C ABI package tests, and Book checks passed. |
 
 ## Commit log
 
@@ -124,6 +125,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 | `.4` | `RGX-PUBLICATION.4 Authorize CI recovery pushes` | Record the CI-recovery exception |
 | `.5` | `RGX-PUBLICATION.5 Allow cold benchmark jobs to finish` | Apply the 45-minute budget to both benchmark jobs |
 | `.6` | `RGX-PUBLICATION.6 Preserve benchmark exit status` | Propagate benchmark and build errors to the workflow |
+| `.7` | `RGX-PUBLICATION.7 Allow the cold workspace gate to finish` | Apply the 75-minute workspace budget |
 
 ## Changelog
 

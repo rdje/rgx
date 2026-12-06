@@ -14,7 +14,8 @@ jobs:
   workspace:
     name: Workspace checks
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # Cold checkout and parser bootstrap precede the full feature matrix.
+    timeout-minutes: 75
 
     steps:
       - name: Check out repository
