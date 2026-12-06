@@ -34,6 +34,7 @@ Live forward-looking tracker for rgx.
 - Scope:
   - maintain a compatibility matrix against PCRE2 feature areas
   - use differential tests to catch semantic mismatches
+  - class-prefixed recursive matches now return the expected full spans in the LinkedSpec replay. [RECURSION-CLASS-PREFIX](docs/tasks/RECURSION-CLASS-PREFIX.md)
   - track benchmark parity trends in `rgx-bench`
   - baseline established: `docs/PCRE2_COMPATIBILITY_MATRIX.md` + `rgx-bench/tests/pcre2_parity.rs`
 ### Parser-independent engine maturity

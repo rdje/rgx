@@ -27,6 +27,67 @@ fn smoke_compile_and_basic_match() {
 }
 
 #[test]
+fn smoke_nested_bytecode_uses_the_same_character_classes() {
+    let cases = [
+        (
+            r"\AChild[ ]*(?<block>\{(?:[^{}]++|(?&block))*\})\z",
+            "Child { if (1) { return(1) } return(2) }",
+            "Child { if (1) { return(1) } return(2)",
+        ),
+        (
+            r"\A[A-Za-z_]\w*(?<body>\{(?:[^{}]++|(?&body))*+\})\z",
+            "collect{{value}}",
+            "9collect{{value}}",
+        ),
+        (r"\A[A-Z](?=[ab]|z)a\z", "Aa", "Ab"),
+    ];
+
+    for (pattern, matching, nonmatching) in cases {
+        let regex = Regex::compile(pattern).unwrap();
+        let first = regex
+            .find_first(matching)
+            .unwrap_or_else(|| panic!("expected {pattern:?} to match {matching:?}"));
+        assert_eq!((first.start, first.end), (0, matching.len()));
+        assert!(regex.is_match(matching));
+        assert!(!regex.is_match(nonmatching));
+
+        let all = regex.find_all(matching);
+        assert_eq!(all.len(), 1);
+        assert_eq!((all[0].start, all[0].end), (0, matching.len()));
+    }
+}
+
+#[test]
+fn smoke_character_class_operand_limit() {
+    let subject: String = (0x1000..0x1100)
+        .map(|codepoint| char::from_u32(codepoint).unwrap())
+        .collect();
+    let mut classes: Vec<_> = subject
+        .chars()
+        .map(|ch| {
+            ast::Regex::CharClass(ast::CharClass::Custom {
+                ranges: vec![ast::CharRange::single(ch)],
+                negated: false,
+                ci_override_ranges: None,
+            })
+        })
+        .collect();
+
+    let regex = Regex::from_ast(ast::Regex::Sequence(classes.clone())).unwrap();
+    assert_eq!(regex.find(&subject).unwrap().as_str(), subject);
+
+    classes.push(ast::Regex::CharClass(ast::CharClass::Custom {
+        ranges: vec![ast::CharRange::single('\u{1100}')],
+        negated: false,
+        ci_override_ranges: None,
+    }));
+    assert!(matches!(
+        Regex::from_ast(ast::Regex::Sequence(classes)),
+        Err(RgxError::Compile(error)) if error.message.contains("256 distinct compiled character classes")
+    ));
+}
+
+#[test]
 fn smoke_iterators() {
     let re = Regex::compile(r"\w+").unwrap();
     let text = "one two three";

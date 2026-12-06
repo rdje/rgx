@@ -14,6 +14,12 @@ This is the living progress ledger for rgx.
 - Notes/impact:
 
 ## Entries
+### 2026-12-06 - Preserve character classes in nested bytecode (RECURSION-CLASS-PREFIX.1)
+- Nested compilation uses the program's class table directly. Recursive calls and lookarounds keep the intended class IDs across alternations.
+- Regex compilation reports a compile error for more than 256 distinct compiled classes. Existing classes share a table entry.
+- The 21 public API smoke tests, all nine LinkedSpec replay cases, and the C ABI package tests passed. The Book built and its example ratchet passed.
+- The local gate passed with PCRE2 conformance at 12,806 passes, four baseline residuals, zero panics, and zero skips. Benchmark trend capture was omitted.
+
 ### 2026-12-06 - Adopt the generated-output policy (GENERATED-ARTIFACTS.1)
 - Added the canonical policy, linked it from agent and commit instructions, and updated the Book's contributor chapter.
 - Removed the verified mdBook render and `.DS_Store` and recorded the cleanup in `docs/ARTIFACT_CLEANUP.md`.

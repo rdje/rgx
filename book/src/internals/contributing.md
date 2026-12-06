@@ -180,6 +180,11 @@ RGX has several Cargo features that gate optional functionality:
 | `all-languages` | Convenience alias for everything above |
 | `trace` | Trace logging in the VM (adds overhead, off by default) |
 
+The `lua` and `all-languages` checks require Lua 5.4 development headers, its
+library, and `pkg-config`. For a repository-local installation, add the
+directory containing its Lua 5.4 `.pc` file to `PKG_CONFIG_PATH` before running
+the checks.
+
 When you change code that touches a feature-gated path, test it with the feature enabled:
 
 ```bash

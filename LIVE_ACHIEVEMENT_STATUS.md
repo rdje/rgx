@@ -50,6 +50,7 @@ Every open roadmap lane is now tree-owned (`TASKTREE-ADOPT.2`, 2026-06-15).
 
 | Roadmap lane | Owning tree | Status | Current frontier |
 | --- | --- | --- | --- |
+| Now — recursive pattern correctness | [`RECURSION-CLASS-PREFIX`](docs/tasks/RECURSION-CLASS-PREFIX.md) | `done` | The nested edge and nested function cases recover their full spans |
 | Now — production safety (limits DoS gap, found + fixed 2026-07-21) | [`VM-LIMITS-SUBEXEC`](docs/tasks/VM-LIMITS-SUBEXEC.md) | `done` | — (closed; limits now bound every execution path) |
 | Now — PCRE2 parity (accuracy): excluded corpus file | [`CONFORMANCE-TESTINPUT15`](docs/tasks/CONFORMANCE-TESTINPUT15.md) | `active` | `.3` — close the `allusedtext` harness gap, then `.2` adjudicate (`.1` measured: 68/80 pass, **no hangs**) |
 | Next — SOTA algorithmic perf gaps | [`PERF-SOTA-GAPS`](docs/tasks/PERF-SOTA-GAPS.md) | `active` | `.1` — inner-literal prefilter |
@@ -69,6 +70,7 @@ Shipped lanes remain recorded in `CHANGES.md` / `RUST_CODEBASE_ANALYSIS.md`.
 
 ## Latest Completed Slice
 
+- `2026-12-06` — `RECURSION-CLASS-PREFIX.1`: Fixed two LinkedSpec recursive match failures. The nine-case downstream replay, 21 public smoke tests, C ABI package tests, and PCRE2 conformance gate passed.
 - `2026-12-06` — `GENERATED-ARTIFACTS.1`: Adopted the generated-output policy and recorded the daily cleanup. The task tree owns the tracked-index, header, and capture migrations.
 - `2026-12-06` — `BOOK-DRIFT-SYNC.1`: Corrected the Book's PGEN pin reference, workspace inventory, and public matching dispatch. The Book built and the 34-chapter example ratchet passed.
 - `2026-07-25` — session ramp (docs/tracking only, no code touched): mandated

@@ -8,6 +8,8 @@ Live roadmap-grounded analysis of the Rust workspace in `rgx`.
 
 ## Current verified snapshot
 
+**2026-12-06 compiler update.** Recursive groups and lookarounds share the enclosing VM program's class IDs during code generation. This resolves the nested-match false negatives reported by LinkedSpec and makes an oversized class table a compile error. [Public API verification](docs/tasks/RECURSION-CLASS-PREFIX.md)
+
 > **2026-05-18 refresh (head `2a49b37`) — authoritative current facts. These supersede any conflicting figure in the historical narrative below, which is retained for context but is NOT re-verified each session.**
 >
 > - **2026-07-21 validation-flow delta:** the mandatory-gate wiring moved behind a **doctrine driver**. `scripts/git-hooks/pre-commit` now derives the Knowledge Map then `exec`s `scripts/check_doctrines.sh --scope hook`; `scripts/run-local-ci.sh` runs `--scope ci` (so hosted CI enforces it server-side). Seven doctrines are registered — `MEMORY-ARCH`, `KNOWLEDGE-MAP`, `PGEN-READONLY`, `DOCTRINE-REGISTRY-SYNC`, `CODE-CHANGE-LEAF`, `TWO-TRACK-DOCS`, `GATE-RECEIPT` (the last extracted verbatim from the hook). Standard: `DOCTRINE_ENFORCEMENT.md` (adopted from PGEN; ADR 0006; leaf `DOCTRINE-ADOPT.1`). New scripts: `check_doctrines.sh`, `check_code_change_leaf.sh`, `check_two_track_docs.sh`, `check_pgen_submodule_readonly.sh`, `check_gate_receipt.sh`, `check_doctrine_registry_sync.sh`, `lib-code-change-scope.sh`.

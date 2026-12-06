@@ -11556,32 +11556,13 @@ impl OptimizingCompiler {
         sub_compiler.dotall = self.dotall;
         sub_compiler.case_insensitive = self.case_insensitive;
         sub_compiler.suppress_match_reset = suppress_match_reset;
-        sub_compiler.codegen_pass(expr, false);
 
-        let mut sub_code = sub_compiler.code;
-        if !sub_compiler.char_classes.is_empty() {
-            // Merge the sub-compiler's char_classes into self, deduping
-            // against entries already present. Without dedup, repeating
-            // the same subexpression N times (e.g. `[a-z]{0,300}`) would
-            // push N identical entries and overflow the single-byte
-            // operand at `rebase_inline_char_class_ids`. PCRE2 testinput1
-            // regression: `word (?:[a-zA-Z0-9]+ ){0,300}otherword`.
-            //
-            // Build a per-sub-class remap from "sub id" to "parent id" so
-            // `rebase_inline_char_class_ids` can consult it. If every
-            // sub class is new, the remap is identity-plus-base and we
-            // fall back to the old path for free.
-            let mut remap = Vec::with_capacity(sub_compiler.char_classes.len());
-            for cc in sub_compiler.char_classes {
-                if let Some(existing_id) = self.char_classes.iter().position(|e| e == &cc) {
-                    remap.push(existing_id);
-                } else {
-                    remap.push(self.char_classes.len());
-                    self.char_classes.push(cc);
-                }
-            }
-            self.remap_inline_char_class_ids(&mut sub_code, &remap);
-        }
+        // All bytecode in a program addresses the same class table. Give the
+        // nested compiler that table so it can emit final IDs and reuse classes.
+        sub_compiler.char_classes = std::mem::take(&mut self.char_classes);
+        sub_compiler.codegen_pass(expr, false);
+        self.char_classes = sub_compiler.char_classes;
+
         self.strings.extend(sub_compiler.strings);
         self.group_counter = sub_compiler.group_counter;
         self.flags.max_capture_group = self
@@ -11594,7 +11575,7 @@ impl OptimizingCompiler {
         self.flags.instruction_count += sub_compiler.flags.instruction_count;
         self.group_counter = self.group_counter.max(sub_compiler.group_counter);
 
-        sub_code
+        sub_compiler.code
     }
 
     /// Compute, for each subroutine target (indexed 0..size), whether
@@ -11813,201 +11794,6 @@ impl OptimizingCompiler {
         }
     }
 
-    #[allow(clippy::cast_possible_truncation)] // Char-class IDs are single-byte operands; overflow is caught by the bounds check below.
-    #[allow(clippy::only_used_in_recursion)]
-    #[allow(clippy::too_many_lines)] // Opcode dispatch covers all variants in a single walk — splitting would scatter the iteration logic.
-    fn remap_inline_char_class_ids(&self, code: &mut [u8], remap: &[usize]) {
-        if remap.is_empty() || code.is_empty() {
-            return;
-        }
-        // Fast-path: if the remap is the identity (`remap[i] == i`) then
-        // the sub-compiler's ids already match the parent's, nothing to
-        // rewrite. This is the common case when dedup matched every
-        // entry (all duplicates) OR when there was nothing to merge.
-        if remap.iter().enumerate().all(|(i, &target)| target == i) {
-            return;
-        }
-
-        let mut ip = 0;
-        while ip < code.len() {
-            let Ok(op) = OpCode::try_from(code[ip]) else {
-                return;
-            };
-            ip += 1;
-
-            match op {
-                OpCode::Char => {
-                    if ip >= code.len() {
-                        return;
-                    }
-                    let len = code[ip] as usize;
-                    ip += 1 + len;
-                }
-                OpCode::CharClass | OpCode::CharClassNeg => {
-                    if ip >= code.len() {
-                        return;
-                    }
-                    let old = code[ip] as usize;
-                    let Some(&new_id) = remap.get(old) else {
-                        return;
-                    };
-                    assert!(
-                        new_id < 256,
-                        "char class table exceeded single-byte operand range \
-                         (remapped id {new_id} >= 256); pattern needs deduplication or \
-                         a wider operand"
-                    );
-                    code[ip] = new_id as u8;
-                    ip += 1;
-                }
-                OpCode::Jump | OpCode::Split | OpCode::SplitLazy | OpCode::AltSplit => {
-                    ip += 2;
-                }
-                OpCode::JumpLong | OpCode::AltSplitLong => {
-                    ip += 4;
-                }
-                OpCode::SaveStart
-                | OpCode::SaveEnd
-                | OpCode::Backref
-                | OpCode::BackrefCaseInsensitive
-                | OpCode::SetAlternative
-                | OpCode::Call => {
-                    ip += 1;
-                }
-                OpCode::Lookahead
-                | OpCode::LookaheadNeg
-                | OpCode::Lookbehind
-                | OpCode::LookbehindNeg
-                | OpCode::QuestionGreedy
-                | OpCode::QuestionLazy
-                | OpCode::StarGreedy
-                | OpCode::StarLazy
-                | OpCode::StarLazyBlock
-                | OpCode::PlusGreedy
-                | OpCode::PlusLazy => {
-                    if ip >= code.len() {
-                        return;
-                    }
-                    let len = code[ip] as usize;
-                    ip += 1;
-                    let end = ip + len;
-                    if end > code.len() {
-                        return;
-                    }
-                    self.remap_inline_char_class_ids(&mut code[ip..end], remap);
-                    ip = end;
-                }
-                OpCode::CodeBlock => {
-                    if ip >= code.len() {
-                        return;
-                    }
-                    let lang_len = code[ip] as usize;
-                    ip += 1 + lang_len;
-                    if ip + 1 >= code.len() {
-                        return;
-                    }
-                    let body_len = u16::from_le_bytes([code[ip], code[ip + 1]]) as usize;
-                    ip += 2 + body_len;
-                }
-                OpCode::JumpIfMatch | OpCode::JumpIfNoMatch => {
-                    match self.remap_conditional_operand(code, ip, remap) {
-                        Some(next_ip) => ip = next_ip,
-                        None => return,
-                    }
-                }
-                OpCode::DigitAscii
-                | OpCode::DigitAsciiNeg
-                | OpCode::WordAscii
-                | OpCode::WordAsciiNeg
-                | OpCode::SpaceAscii
-                | OpCode::SpaceAsciiNeg
-                | OpCode::Any
-                | OpCode::AnyDotAll
-                | OpCode::StartLine
-                | OpCode::EndLine
-                | OpCode::StartText
-                | OpCode::EndText
-                | OpCode::EndTextOrNL
-                | OpCode::WordBoundary
-                | OpCode::NonWordBoundary
-                | OpCode::AtomicStart
-                | OpCode::AtomicEnd
-                | OpCode::MatchReset
-                | OpCode::PreviousMatchEnd
-                | OpCode::Commit
-                | OpCode::Prune
-                | OpCode::VerbSkip
-                | OpCode::Then
-                | OpCode::Match
-                | OpCode::Fail
-                | OpCode::Accept
-                | OpCode::SaveLazyPos
-                | OpCode::NaplaRestorePos
-                | OpCode::Halt => {}
-                OpCode::StarLazyContinue | OpCode::StarGreedyContinue => {
-                    // 2-byte signed back-offset operand to the matching
-                    // SaveLazyPos / loop entry. No char-class id to remap.
-                    ip += 2;
-                }
-                OpCode::NaplaScopeBegin => {
-                    // 4-byte LE body-length operand. No char-class id.
-                    ip += 4;
-                }
-                OpCode::Mark | OpCode::VerbSkipNamed => {
-                    // Skip the length-prefixed name operand. Both
-                    // (*MARK:name) and (*SKIP:name) (A11) encode the
-                    // mark name as a length byte followed by the
-                    // name bytes.
-                    if ip < code.len() {
-                        let name_len = code[ip] as usize;
-                        ip += 1 + name_len;
-                    }
-                }
-                _ => return,
-            }
-        }
-    }
-
-    /// Advance past a conditional (JumpIfMatch/JumpIfNoMatch) operand,
-    /// remapping any embedded char-class ids via the provided table.
-    /// Returns the new `ip`, or `None` when the bytecode is malformed
-    /// and iteration should stop.
-    #[allow(clippy::only_used_in_recursion)]
-    fn remap_conditional_operand(
-        &self,
-        code: &mut [u8],
-        mut ip: usize,
-        remap: &[usize],
-    ) -> Option<usize> {
-        if ip >= code.len() {
-            return None;
-        }
-        let kind = code[ip];
-        ip += 1;
-        match kind {
-            CONDITIONAL_KIND_GROUP_EXISTS | CONDITIONAL_KIND_RECURSION_GROUP => ip += 1,
-            CONDITIONAL_KIND_RECURSION_ANY | CONDITIONAL_KIND_DEFINE_FALSE => {}
-            CONDITIONAL_KIND_LOOKAHEAD_POSITIVE
-            | CONDITIONAL_KIND_LOOKAHEAD_NEGATIVE
-            | CONDITIONAL_KIND_LOOKBEHIND_POSITIVE
-            | CONDITIONAL_KIND_LOOKBEHIND_NEGATIVE => {
-                if ip >= code.len() {
-                    return None;
-                }
-                let len = code[ip] as usize;
-                ip += 1;
-                let end = ip + len;
-                if end > code.len() {
-                    return None;
-                }
-                self.remap_inline_char_class_ids(&mut code[ip..end], remap);
-                ip = end;
-            }
-            _ => return None,
-        }
-        Some(ip + 2)
-    }
-
     /// Expand character ranges to include ASCII case folds.
     fn case_fold_ranges(ranges: &[CharRange]) -> Vec<CharRange> {
         // PCRE2 /i case-closes an entire character class: for every
@@ -12187,7 +11973,7 @@ impl OptimizingCompiler {
         // Dedup: if this exact class is already in the table, reuse its
         // id. Without this, repeated-expression quantifiers like
         // `[a-z]+{0,300}` push 300 identical entries and overflow the
-        // single-byte operand at `rebase_inline_char_class_ids`. PCRE2
+        // single-byte class operand. PCRE2
         // testinput1 regression: `word (?:[a-zA-Z0-9]+ ){0,300}otherword`.
         if let Some(existing_id) = self.char_classes.iter().position(|cc| cc == &char_class) {
             return existing_id;
@@ -12914,7 +12700,7 @@ mod tests {
     // These patterns crashed the VM before the fixes landed in
     // `compile_subroutines` (size `subroutines` by AST-observed max
     // group id, not `group_counter`) and `compile_nested_code` (dedup
-    // char class table entries during sub-compiler merge). Each is a
+    // character classes across nested compilers). Each is a
     // minimal reproducer taken straight from
     // `subs/pcre2/testdata/testinput1`.
     //
@@ -12972,9 +12758,8 @@ mod tests {
         // testinput1 line 1705: `word (?:[a-zA-Z0-9]+ ){0,300}otherword`
         // used to crash with `char class table exceeded single-byte
         // operand range` because the Range quantifier emits the inner
-        // expression 300 times, each sub-compile producing a fresh char
-        // class entry. The dedup merge in `compile_nested_code` collapses
-        // all 300 into a single shared entry.
+        // expression 300 times. Compiling nested bytecode against one
+        // table lets all 300 emissions reuse the same class entry.
         let r = crate::Regex::compile(r"word (?:[a-zA-Z0-9]+ ){0,300}otherword").expect("compiles");
         let subject = "word cat dog elephant mussel cow horse canary baboon snake \
                        shark the quick brown fox and the lazy dog and several other \

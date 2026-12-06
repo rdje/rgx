@@ -51,7 +51,7 @@ Builds and verification regenerate local outputs from repository-owned recipes.
 - ID: `GENERATED-ARTIFACTS.3`
   Status: `pending`
   Goal: `Move C ABI header output out of the index while preserving source compatibility enforcement and the consumer build path.`
-  Acceptance: `An RGX build produces the header locally. ABI checks are grounded in a maintained contract and can still detect incompatible changes.`
+  Acceptance: `An RGX build produces the header locally. ABI checks are grounded in a maintained contract and can still detect incompatible changes. The gate runs the C ABI package tests named in COMMIT.md as well as the header compatibility check.`
   Verification: `pending`
   Commit: `pending`
 
@@ -81,6 +81,7 @@ Builds and verification regenerate local outputs from repository-owned recipes.
 ## Decisions
 
 - `2026-12-06`: Use independently verifiable repair slices for each producer. Preserve all unique authored inputs and coordinate any later history rewrite explicitly.
+- `2026-12-06`: The recursion fix exposed a gap between `COMMIT.md` and the runner. The header check runs `cargo build -p rgx-capi`, while the commit guide also requires the C ABI tests. `GENERATED-ARTIFACTS.3` owns repair of that gate coverage. [Verification of the recursion fix](RECURSION-CLASS-PREFIX.md)
 
 ## Open Questions
 

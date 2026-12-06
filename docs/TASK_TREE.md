@@ -103,6 +103,7 @@ activation.
 
 | Tree | File | Closed | Outcome |
 | --- | --- | --- | --- |
+| `RECURSION-CLASS-PREFIX` | [tasks/RECURSION-CLASS-PREFIX.md](tasks/RECURSION-CLASS-PREFIX.md) | `2026-12-06` | Nested bytecode uses the same class IDs as the enclosing pattern. Both LinkedSpec cases recover their full spans, all seven controls pass, and the PCRE2 ratchet holds. |
 | `VM-LIMITS-SUBEXEC` | [tasks/VM-LIMITS-SUBEXEC.md](tasks/VM-LIMITS-SUBEXEC.md) | `2026-07-21` | Safety limits now bound EVERY VM execution path (`.1`): all three dispatch loops charge one shared per-attempt budget and all three cloned-context sites fold their spend back. `testinput2:6509` `/(?<=(\d{1,256}))X/` 20+ min → 37 ms under harness limits; 6 regression tests. `.2` proved the suspected pin divergence did not exist. |
 | `TASKTREE-ADOPT` | [tasks/TASKTREE-ADOPT.md](tasks/TASKTREE-ADOPT.md) | `2026-06-15` | Task-tree workflow installed (`.1`), roadmap decomposed into 7 trees (`.2`), shipped code retro-audited (`.3`). |
 | `RETRO-AUDIT` | [tasks/RETRO-AUDIT.md](tasks/RETRO-AUDIT.md) | `2026-06-15` | Evidence-based audit of all major shipped subsystems (C1/C2/TDFA/AC, host-integration, A/B API, A9 capi, conformance); all verified present; drift D1 (PGEN-RGX ledger) flagged → `LEDGER-HYGIENE`. |

@@ -17,8 +17,8 @@ carried forward.
 
 ## Current state (OVERWRITE this block each update — do not append)
 - latest_commit: `git log -1 --oneline`.
-- active_work_unit: `GENERATED-ARTIFACTS` → `.2` (pending). `.1` adopted the policy and performed the startup cleanup.
-- next_action: Stop staging the derived Knowledge Map and verify regeneration from its sources. `BOOK-DRIFT-SYNC.2` retains the prevention decision. The product frontier is `COMPILE-PERF-0078.3`, then `.4`.
-- in_flight_uncommitted: none after this slice's commit.
-- blockers: none known for the Knowledge Map migration. `target/` was absent at startup, so the first Rust verification will build cold.
+- active_work_unit: `GENERATED-ARTIFACTS` → `.2` (pending). `RECURSION-CLASS-PREFIX.1` closed with a green local gate and a passing downstream replay.
+- next_action: Regenerate the Knowledge Map outside the index and update its hook, CI, and bootstrap instructions. `BOOK-DRIFT-SYNC.2` and `COMPILE-PERF-0078.3` remain open.
+- in_flight_uncommitted: none after the recursive-match slice's commit.
+- blockers: publication of the LinkedSpec-relevant revision remains pending. For local checks, use `PKG_CONFIG_PATH="$PWD/tmp/native/lua-5.4.9/pkgconfig"`. The Cargo cache is under ignored `tmp/cargo`.
 - References: `docs/tasks/DOCTRINE-ADOPT.md` orders `.3` before `.2` despite the stale index. The pinned PGEN contract and conformance baseline are recorded in the Book's integration and conformance chapters. The whole-attempt safety budget is documented in `docs/knowledge/vm-limits-whole-attempt.md`.

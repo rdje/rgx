@@ -18,6 +18,7 @@ here is the authoritative, durable version.
 | [0004](0004-accuracy-first-conformance-ratchet-is-the-gate.md) | Accuracy-first: the PCRE2 differential conformance ratchet is the merge condition | accepted | quality / testing |
 | [0005](0005-compile-perf-5x-bar-kept-rgx-side.md) | The `<5×`-of-PCRE2 compile bar is kept; closing it is now RGX-side work | accepted | performance / compile-time |
 | [0006](0006-doctrine-enforcement-architecture-adopted.md) | The Doctrine Enforcement Architecture is adopted; every mechanizable doctrine gets a check | accepted | governance / enforcement |
+| [0007](0007-share-the-vm-character-class-table.md) | Share the VM character-class table during compilation | accepted | compiler / VM |
 
 ## Conventions
 

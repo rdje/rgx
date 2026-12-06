@@ -25,6 +25,8 @@ Pipeline in `rgx-core`:
 4. `vm.rs::RegexVM` executes against input text
 5. `engine.rs` and `lib.rs` expose user-facing API
 
+The main program and nested bytecode use one character-class table. The compiler allocates IDs during code generation and rejects more entries than the VM operand can represent. [ADR 0007](docs/decisions/0007-share-the-vm-character-class-table.md)
+
 ## What is currently reliable
 - Core compile-and-run flow for basic regex patterns
 - Parser-independent compile-and-run flow from AST via `Compiler::compile_ast` and `Regex::from_ast`

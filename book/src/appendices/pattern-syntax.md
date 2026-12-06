@@ -31,6 +31,10 @@ Quick-reference tables for rgx pattern syntax. For the full PCRE2 compatibility 
 | `[a-zA-Z0-9]` | Alphanumeric | |
 | `[\[\]]` | `[` or `]` | Escape brackets inside class |
 
+The VM can encode up to 256 distinct compiled character classes per pattern.
+Repeated uses of the same compiled class share a slot. Compiling a pattern
+above this limit returns a compile error.
+
 ## Shorthand classes
 
 | Pattern | Matches | Equivalent |
@@ -125,6 +129,19 @@ Greedy quantifiers match as much as possible. Lazy (`?` suffix) match as little 
 | `(?P=name)` | Backreference to named group |
 | `\1`, `\2` | Backreference by number |
 | `(?>...)` | Atomic group (no backtracking) |
+
+### Recursive groups
+
+Use `(?&name)` to call a named group. A call inside that group lets the
+pattern match nested delimiters. This example requires an identifier before a
+balanced brace body.
+
+```regex
+\A[A-Za-z_]\w*(?<body>\{(?:[^{}]++|(?&body))*+\})\z
+```
+
+The pattern matches all of `collect{{value}}` and captures `{{value}}` as
+`body`. It rejects `9collect{{value}}` and the unbalanced `collect{{value}`.
 
 ## Lookaround
 
