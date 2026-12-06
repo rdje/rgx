@@ -46,6 +46,12 @@ Older versions of this chapter would have shown a very different story. Before t
 
 The trend capture writes artifacts to `target/benchmark-trends/` including mode-scoped latest snapshots, rolling history, cross-mode overviews, and label-paired quick/full summaries. Each run is tagged with the git revision, so when we see a regression we can bisect to the commit that caused it.
 
+GitHub CI also checks 14 `find_first` and `find_all` cases against a performance
+reference. Its December 6 run on `73c209b` flagged six RGX-to-PCRE2 ratios against
+the May 13 snapshot. Three of those cases reported lower times for both engines.
+Comparing RGX revisions on the same runner will resolve which changes are due
+to RGX. [Hosted benchmark report](https://github.com/rdje/rgx/actions/runs/47642176898/job/146058820385)
+
 There are two measurement modes:
 
 - **Quick** — runs in seconds, good for the inner loop of local development. The default for `./scripts/run-local-ci.sh`.

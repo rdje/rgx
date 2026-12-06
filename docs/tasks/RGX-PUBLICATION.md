@@ -29,7 +29,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 - ID: `RGX-PUBLICATION`
   Status: `active`
   Goal: `Keep the publication workflow reproducible and in sync with the director's cadence.`
-  Children: `RGX-PUBLICATION.1`, `RGX-PUBLICATION.2`, `RGX-PUBLICATION.3`, `RGX-PUBLICATION.4`, `RGX-PUBLICATION.5`, `RGX-PUBLICATION.6`, `RGX-PUBLICATION.7`
+  Children: `RGX-PUBLICATION.1`, `RGX-PUBLICATION.2`, `RGX-PUBLICATION.3`, `RGX-PUBLICATION.4`, `RGX-PUBLICATION.5`, `RGX-PUBLICATION.6`, `RGX-PUBLICATION.7`, `RGX-PUBLICATION.8`, `RGX-PUBLICATION.9`
 
 - ID: `RGX-PUBLICATION.1`
   Status: `done`
@@ -80,11 +80,26 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
   Verification: `Parsed YAML comparison, full local gate, C ABI package tests, and Book checks passed. Hosted confirmation is tracked in .3.`
   Commit: `RGX-PUBLICATION.7 Allow the cold workspace gate to finish`
 
+- ID: `RGX-PUBLICATION.8`
+  Status: `done`
+  Goal: `Diagnose the benchmark comparison failure on the first run that reached the measurement with exit status checking enabled.`
+  Acceptance: `Explain what the report establishes, identify the revision that produced the tracked baseline, and track a like-for-like comparison that can distinguish a runtime regression from measurement conditions.`
+  Verification: `Hosted report contains all 14 cases. Three of the six flagged cases reported lower RGX times than the tracked baseline alongside lower PCRE2 times. Confirmed the source revision, unchanged workload and PCRE2 dependencies, and availability of its pinned parser.`
+  Commit: `RGX-PUBLICATION.8 Diagnose the benchmark baseline mismatch`
+
+- ID: `RGX-PUBLICATION.9`
+  Status: `pending`
+  Goal: `Run the historical and candidate benchmarks on the same hosted runner and regenerate the baseline into ignored storage.`
+  Acceptance: `Use the fixed source revision that produced the prior baseline, keep all current cases and the 20% threshold, reject incomplete baseline data, and retain reports as CI artifacts. Verify the benchmark workflow locally and the result in .3.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `RGX-PUBLICATION.3` | `pending` | Publish the verified CI repairs and confirm both hosted workflows. |
+| 1 | `RGX-PUBLICATION.9` | `pending` | Verify matching performance on the same runner before drawing a conclusion. |
+| 2 | `RGX-PUBLICATION.3` | `pending` | Confirm both hosted workflows with the repaired comparison. |
 
 ## Decisions
 
@@ -93,6 +108,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 - `2026-12-06`: The exceptional push published `bd49eab4bcedd40c051837fec8d673cc5e49978a` on `origin/main`. LinkedSpec independently confirmed the exact published SHA and owns updating its RGX pin and verifying removal of the temporary matcher.
 - `2026-12-06`: Use the workspace job's 45-minute limit for both benchmark jobs. All three include recursive checkout and generation of the pinned parser before executing RGX checks.
 - `2026-12-06`: Raise workspace checks to 75 minutes after the 45-minute cold run timed out during the gate. The additional 30 minutes allows the whole feature matrix to run after the observed 18m24s of setup.
+- `2026-12-06`: Use the source revision that produced the tracked benchmark baseline as the fixed same-run reference. [Decision 0008](../decisions/0008-measure-the-ci-benchmark-reference-on-the-runner.md)
 
 ## Open questions
 
@@ -115,6 +131,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 | `2026-12-06` | `.6` | Both parsed workflow scripts with a stand-in `cargo` returning 0 and 42, `./scripts/run-local-ci.sh`, `cargo test -p rgx-capi`, and `mdbook build book` | Both steps preserved the benchmark's exit status and wrote the report. The local gate, C ABI package tests, and Book build passed. |
 | `2026-12-06` | `.7` | Compare [timed-out workspace job](https://github.com/rdje/rgx/actions/runs/47631113530/job/146023638310) with [previous green CI](https://github.com/rdje/rgx/actions/runs/27547375836) | The cold job spent 18m24s in setup and 26m52s in the test gate before GitHub cancelled it. The previous green job spent 6m38s in setup and 19m43s running the gate. |
 | `2026-12-06` | `.7` | Parsed YAML comparison, `./scripts/run-local-ci.sh`, `cargo test -p rgx-capi`, `mdbook build book`, and `./scripts/check-book-examples.sh` | Only the workspace job time limit changed. The full local gate including trend capture, C ABI package tests, and Book checks passed. |
+| `2026-12-06` | `.8` | [Regression job and report](https://github.com/rdje/rgx/actions/runs/47642176898/job/146058820385), baseline source history, and published [Book](https://rdje.github.io/rgx/internals/contributing.html) | Checkout and Book deployment passed on `73c209b`. The benchmark job measured all 14 cases and failed on six ratios. The character-class first match and both URL cases had lower RGX times and lower PCRE2 times than the historical snapshot. A same-run comparison is needed to attribute the differences. |
 
 ## Commit log
 
@@ -126,6 +143,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 | `.5` | `RGX-PUBLICATION.5 Allow cold benchmark jobs to finish` | Apply the 45-minute budget to both benchmark jobs |
 | `.6` | `RGX-PUBLICATION.6 Preserve benchmark exit status` | Propagate benchmark and build errors to the workflow |
 | `.7` | `RGX-PUBLICATION.7 Allow the cold workspace gate to finish` | Apply the 75-minute workspace budget |
+| `.8` | `RGX-PUBLICATION.8 Diagnose the benchmark baseline mismatch` | Establish the fixed historical benchmark source and the limits of the hosted result |
 
 ## Changelog
 

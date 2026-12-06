@@ -14,6 +14,9 @@ This is the living progress ledger for rgx.
 - Notes/impact:
 
 ## Entries
+### 2026-12-06 - Diagnose the benchmark baseline mismatch (RGX-PUBLICATION.8)
+- The hosted regression check measured all 14 cases and flagged six ratios. The historical snapshot has no machine metadata, and three flagged cases reported lower RGX times alongside lower PCRE2 times. Decision 0008 records the original baseline revision and the same-run comparison required to resolve the result.
+
 ### 2026-12-06 - Allow the cold workspace gate to finish (RGX-PUBLICATION.7)
 - The workspace job now allows 75 minutes. The previous cold run spent over 18 minutes on checkout and setup before reaching the full test gate and hitting the 45-minute job limit.
 
