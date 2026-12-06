@@ -29,7 +29,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 - ID: `RGX-PUBLICATION`
   Status: `active`
   Goal: `Keep the publication workflow reproducible and in sync with the director's cadence.`
-  Children: `RGX-PUBLICATION.1`, `RGX-PUBLICATION.2`, `RGX-PUBLICATION.3`, `RGX-PUBLICATION.4`
+  Children: `RGX-PUBLICATION.1`, `RGX-PUBLICATION.2`, `RGX-PUBLICATION.3`, `RGX-PUBLICATION.4`, `RGX-PUBLICATION.5`, `RGX-PUBLICATION.6`
 
 - ID: `RGX-PUBLICATION.1`
   Status: `done`
@@ -59,17 +59,33 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
   Verification: `Checked the policy text and built the Book. The example and repository checks passed.`
   Commit: `RGX-PUBLICATION.4 Authorize CI recovery pushes`
 
+- ID: `RGX-PUBLICATION.5`
+  Status: `done`
+  Goal: `Give both hosted benchmark jobs time to build their dependencies and run measurements on a fresh runner.`
+  Acceptance: `Use the workspace job's 45-minute budget for both jobs. Preserve the benchmark commands and regression threshold. Run the local gate, then verify the hosted result in .3.`
+  Verification: `Parsed YAML comparison, local gate, Book build, and Book example ratchet passed. Hosted confirmation is tracked in .3.`
+  Commit: `RGX-PUBLICATION.5 Allow cold benchmark jobs to finish`
+
+- ID: `RGX-PUBLICATION.6`
+  Status: `pending`
+  Goal: `Propagate benchmark command failures through both CI report pipelines.`
+  Acceptance: `A failed benchmark or regression check fails its workflow step while tee still captures the report. Verify the step's Bash exit behavior and run the local gate.`
+  Verification: `Reproduced status 0 for false piped to tee under the default bash -e shell. Explicit bash with pipefail returns 1 for the same pipeline.`
+  Commit: `pending`
+
 ## Current frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `RGX-PUBLICATION.3` | `pending` | Publish the tested repair and confirm both hosted workflows. |
+| 1 | `RGX-PUBLICATION.6` | `pending` | Preserve benchmark failure status before the next recovery push. |
+| 2 | `RGX-PUBLICATION.3` | `pending` | Confirm both hosted workflows after the benchmark repairs. |
 
 ## Decisions
 
 - `2026-12-06`: Push RGX when `main` reaches 500 commits ahead of `origin/main` after verifying the outgoing range and running full local CI. The director can authorize an earlier push explicitly.
 - `2026-12-06`: A failed GitHub CI run opens an exception for verified recovery pushes. The regular cadence resumes when the required hosted checks pass.
 - `2026-12-06`: The exceptional push published `bd49eab4bcedd40c051837fec8d673cc5e49978a` on `origin/main`. LinkedSpec independently confirmed the exact published SHA and owns updating its RGX pin and verifying removal of the temporary matcher.
+- `2026-12-06`: Use the workspace job's 45-minute limit for both benchmark jobs. All three include recursive checkout and generation of the pinned parser before executing RGX checks.
 
 ## Open questions
 
@@ -86,6 +102,9 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 | `2026-12-06` | `.1` | `git push origin refs/heads/main:refs/heads/main` and anonymous HTTPS `git ls-remote` | Confirmed `bd49eab4bcedd40c051837fec8d673cc5e49978a` on `refs/heads/main`. The local gate, C ABI package tests, and pre-push trend capture passed. |
 | `2026-12-06` | `.2` | Hosted job steps and fetch logs for [CI](https://github.com/rdje/rgx/actions/runs/47628603904) and [Deploy Book](https://github.com/rdje/rgx/actions/runs/47628603912) | Root RGX checkout failed before submodule updates or tests. The configured legacy override takes precedence over GitHub's built-in credential. Anonymous HTTPS checkout of RGX and PGEN succeeds. |
 | `2026-12-06` | `.2` | Workflow YAML structure, public revision checks, `mdbook build book`, and `RGX_SKIP_BENCH_TRENDS=1 ./scripts/run-local-ci.sh` | The three CI checkout steps and the Book checkout step retained recursive submodule checkout and repository read permission. The exact PGEN and PCRE2 revisions were publicly available. Pages reports a workflow source, and the local gate passed. [Checkout action inputs](https://github.com/actions/checkout/blob/v4/action.yml) |
+| `2026-12-06` | `.3` | [CI](https://github.com/rdje/rgx/actions/runs/47631113530) and [Deploy Book](https://github.com/rdje/rgx/actions/runs/47631113608) on `1ec8687` | All four checkout steps passed. The [regression job](https://github.com/rdje/rgx/actions/runs/47631113530/job/146023638368) hit its 15-minute limit during PGEN bootstrap and the [Criterion job](https://github.com/rdje/rgx/actions/runs/47631113530/job/146023638362) hit its 30-minute limit during the benchmark step. Book doctests and deployment passed, and the [published contributor chapter](https://rdje.github.io/rgx/internals/contributing.html) served the updated recovery-push policy. |
+| `2026-12-06` | `.5` | Parsed YAML comparison, `mdbook build book`, `./scripts/check-book-examples.sh`, and `RGX_SKIP_BENCH_TRENDS=1 ./scripts/run-local-ci.sh` | Only the two benchmark job limits changed. Book build, 34-chapter ratchet, and local gate passed. |
+| `2026-12-06` | `.6` | `/bin/bash -e` versus `/bin/bash --noprofile --norc -eo pipefail`, running `false \| tee /dev/null` | The default shell used by both benchmark jobs returned 0 for the failed command. Explicit Bash returned 1. This can hide a build or benchmark regression failure. [GitHub Actions shell behavior](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idstepsshell) |
 
 ## Commit log
 
@@ -94,6 +113,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 | `.1` | `RGX-PUBLICATION.1 Set the 500-commit push cadence` | Cadence and handoff |
 | `.2` | `RGX-PUBLICATION.2 Restore default hosted checkout` | Hosted checkout configuration and corresponding documentation. Remote verification awaits the next authorized push. |
 | `.4` | `RGX-PUBLICATION.4 Authorize CI recovery pushes` | Record the CI-recovery exception |
+| `.5` | `RGX-PUBLICATION.5 Allow cold benchmark jobs to finish` | Apply the 45-minute budget to both benchmark jobs |
 
 ## Changelog
 

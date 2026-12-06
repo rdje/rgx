@@ -66,11 +66,16 @@ RGX has a repository-wide commit contract documented in `COMMIT.md`. Every contr
 5. **Update the changelog.** `CHANGES.md` is the authoritative ledger — every shipped change needs an entry there.
 6. **Update the roadmap if scope changes.** `ROADMAP.md` tracks forward-looking work; if your change affects what is in flight, update it.
 
-The point of the commit contract is that the history is readable months later. A green CI run on every commit means bisecting a regression is always possible.
+The commit contract keeps the history readable months later. Local checks cover each completed change and GitHub Actions validates published revisions.
 
 RGX publishes `main` at a cadence of 500 commits ahead of `origin/main`.
 When a required GitHub workflow fails, verified recovery pushes can proceed
 until the checks pass. Maintainers can also authorize an earlier push.
+
+The two hosted benchmark jobs have the same 45-minute budget as the workspace
+job. On a fresh runner, that budget includes fetching the submodules, generating
+the PGEN parser, and compiling the release build before measuring RGX against
+PCRE2.
 
 ## Task-tree governance (the Code-Change Doctrine)
 

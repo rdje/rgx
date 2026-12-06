@@ -55,7 +55,8 @@ jobs:
   benchmarks:
     name: Performance benchmarks
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # A cold run includes recursive checkout, PGEN bootstrap, and a release build.
+    timeout-minutes: 45
     # Only run on pushes to main (not PRs) to avoid noisy CI.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
@@ -103,7 +104,8 @@ jobs:
   benchmark-regression-check:
     name: Benchmark regression check
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # A cold run includes recursive checkout, PGEN bootstrap, and a release build.
+    timeout-minutes: 45
     # Runs on PRs (and pushes) so silent perf regressions are caught
     # before merge. The check compares the rgx-vs-PCRE2 ratio for
     # each headline pattern against the checked-in baseline
