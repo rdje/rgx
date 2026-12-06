@@ -123,8 +123,8 @@ jobs:
       - name: Check out benchmark reference
         uses: actions/checkout@v4
         with:
-          # This revision produced the May 13 baseline (decision 0008).
-          ref: 6872f6ed40543457a9bcd51748896669ebe5ee2a
+          # Published RGX revision before the nested character class fix (decision 0009).
+          ref: f6e5acdc99720349d1e3ecef9f821f365c4db19c
           path: tmp/benchmark-reference
           submodules: recursive
 
@@ -155,10 +155,15 @@ jobs:
             . -> target
             tmp/benchmark-reference -> target
 
-      - name: Bootstrap both PGEN parsers
+      - name: Bootstrap candidate PGEN parser
+        shell: bash
         run: |
-          make -C subs/pgen/rust SHELL=/bin/bash regex_parser_bootstrap
-          make -C tmp/benchmark-reference/subs/pgen/rust SHELL=/bin/bash regex_parser_bootstrap
+          make -C subs/pgen/rust SHELL=/bin/bash regex_parser_bootstrap 2>&1 | tail -n 40
+
+      - name: Bootstrap reference PGEN parser
+        shell: bash
+        run: |
+          make -C tmp/benchmark-reference/subs/pgen/rust SHELL=/bin/bash regex_parser_bootstrap 2>&1 | tail -n 40
 
       - name: Build both benchmark executables
         run: |

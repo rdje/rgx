@@ -1,6 +1,6 @@
 # 0008 Measure the CI benchmark reference on the runner
 
-- Status: accepted
+- Status: superseded by [0009](0009-use-the-published-pre-fix-benchmark-reference.md)
 - Date: 2026-12-06
 
 ## Context

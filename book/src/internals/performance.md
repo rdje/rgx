@@ -47,11 +47,15 @@ Older versions of this chapter would have shown a very different story. Before t
 The trend capture writes artifacts to `target/benchmark-trends/` including mode-scoped latest snapshots, rolling history, cross-mode overviews, and label-paired quick/full summaries. Each run is tagged with the git revision, so when we see a regression we can bisect to the commit that caused it.
 
 GitHub CI checks `find_first` and `find_all` on seven patterns. It builds RGX at
-the original benchmark revision `6872f6e` and at the candidate revision, then
+the published reference `f6e5acd` and at the candidate revision, then
 measures both on the same runner with the same compiler and system dependencies.
 Each case fails the check when the candidate's RGX-to-PCRE2 ratio exceeds the
 reference ratio by more than 20%. The job uploads its generated reference and
 report from `target/benchmark-regression/`.
+
+The May snapshot came from `6872f6e`. Its published PGEN bootstrap failed on a
+fresh hosted runner, so the current comparison uses the pre-fix revision
+`f6e5acd`. The report identifies the two revisions it measures.
 
 For a local comparison, build `regression_check` in release mode at both
 revisions. From the repository root, run the two executables with the same

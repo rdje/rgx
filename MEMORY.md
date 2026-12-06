@@ -18,7 +18,7 @@ carried forward.
 ## Current state (OVERWRITE this block each update — do not append)
 - latest_commit: `git log -1 --oneline`.
 - active_work_unit: `RGX-PUBLICATION` → `.3` (hosted verification). LinkedSpec owns its pending RGX pin update.
-- next_action: Check whether both verified benchmark repairs are published under the CI-recovery exception. Push them if pending, then monitor CI and the Book on that revision. After green, resume the 500-commit cadence and the `PCRE2-1047-SYNTAX.1` status audit.
-- in_flight_uncommitted: none after the Criterion cold-run commit.
-- blockers: the tentative 11:00 UTC runtime benchmark window was released. Coordinate a later window via REASONBRAID after the peer's integration checks finish. Local checks use `PKG_CONFIG_PATH="$PWD/tmp/native/lua-5.4.9/pkgconfig"` and the ignored Cargo cache under `tmp/cargo`.
+- next_action: Check whether the validated pre-fix reference repair is published under the CI-recovery exception. Push it if pending, then monitor both hosted workflows. After green, resume the 500-commit cadence and the `PCRE2-1047-SYNTAX.1` status audit.
+- in_flight_uncommitted: none after the benchmark reference repair commit.
+- blockers: the tentative 14:00 UTC runtime benchmark window was released to let peers continue while the hosted recovery runs. Coordinate a fresh window via REASONBRAID after recovery. Local checks use `PKG_CONFIG_PATH="$PWD/tmp/native/lua-5.4.9/pkgconfig"` and the ignored Cargo cache under `tmp/cargo`.
 - References: `docs/tasks/DOCTRINE-ADOPT.md` orders `.3` before `.2` despite the stale index. The pinned PGEN contract and conformance baseline are recorded in the Book's integration and conformance chapters. The whole-attempt safety budget is documented in `docs/knowledge/vm-limits-whole-attempt.md`.

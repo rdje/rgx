@@ -14,6 +14,9 @@ This is the living progress ledger for rgx.
 - Notes/impact:
 
 ## Entries
+### 2026-12-06 - Use the published pre-fix benchmark reference (RGX-PUBLICATION.11)
+- GitHub built the candidate parser, then the May benchmark source failed during its documented parser bootstrap. The hosted comparison now uses `f6e5acd` with the supported PGEN revision, checks the same 14 cases within the 20% threshold, and reports the two parser steps separately.
+
 ### 2026-12-06 - Allow the full Criterion capture on a fresh runner (RGX-PUBLICATION.10)
 - The Criterion job now allows 75 minutes and reports the benchmark build and measurement as separate steps. The previous cold run spent over 18 minutes on setup and then reached its 45-minute job limit in the combined step.
 

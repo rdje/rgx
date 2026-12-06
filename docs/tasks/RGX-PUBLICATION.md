@@ -29,7 +29,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 - ID: `RGX-PUBLICATION`
   Status: `active`
   Goal: `Keep the publication workflow reproducible and in sync with the director's cadence.`
-  Children: `RGX-PUBLICATION.1`, `RGX-PUBLICATION.2`, `RGX-PUBLICATION.3`, `RGX-PUBLICATION.4`, `RGX-PUBLICATION.5`, `RGX-PUBLICATION.6`, `RGX-PUBLICATION.7`, `RGX-PUBLICATION.8`, `RGX-PUBLICATION.9`, `RGX-PUBLICATION.10`
+  Children: `RGX-PUBLICATION.1`, `RGX-PUBLICATION.2`, `RGX-PUBLICATION.3`, `RGX-PUBLICATION.4`, `RGX-PUBLICATION.5`, `RGX-PUBLICATION.6`, `RGX-PUBLICATION.7`, `RGX-PUBLICATION.8`, `RGX-PUBLICATION.9`, `RGX-PUBLICATION.10`, `RGX-PUBLICATION.11`
 
 - ID: `RGX-PUBLICATION.1`
   Status: `done`
@@ -101,11 +101,18 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
   Verification: `Workflow structure, locked Criterion build, full local gate, C ABI package tests, and Book checks passed. Hosted benchmark completion is tracked in .3.`
   Commit: `RGX-PUBLICATION.10 Allow the full Criterion capture to finish`
 
+- ID: `RGX-PUBLICATION.11`
+  Status: `done`
+  Goal: `Use a reproducible published RGX revision for the same-run benchmark reference.`
+  Acceptance: `Use the pre-fix RGX revision that uses the supported bootstrap. Keep the 14 workloads and 20% threshold. Record the unavailable May replay and identify each parser step independently.`
+  Verification: `Confirmed the two revisions use the same PGEN pin and benchmark cases. Parsed workflow probes, full local gate, C ABI package tests, and Book checks passed. Hosted comparison is tracked in .3.`
+  Commit: `RGX-PUBLICATION.11 Use the published pre-fix benchmark reference`
+
 ## Current frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `RGX-PUBLICATION.3` | `pending` | Publish the verified comparison and Criterion repairs, then confirm both hosted workflows. |
+| 1 | `RGX-PUBLICATION.3` | `pending` | Publish the reproducible benchmark reference and confirm both hosted workflows. |
 
 ## Decisions
 
@@ -142,6 +149,8 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 | `2026-12-06` | `.9` | Parsed workflow shell probe, `cargo test --locked -p rgx-bench --bin regression_check`, `cargo test -p rgx-capi`, `./scripts/run-local-ci.sh`, and Book checks | The reference runs first and a failure in either executable reaches GitHub Actions. The binary rejects absent and invalid measurements. All local checks passed. The baseline and report now use ignored paths and the obsolete generated snapshot leaves the index. |
 | `2026-12-06` | `.10` | [Criterion job](https://github.com/rdje/rgx/actions/runs/47642176898/job/146058820130) steps and annotation | The job spent 18m51s in setup and 26m22s in the combined cargo bench step before GitHub cancelled it at the 45-minute limit. |
 | `2026-12-06` | `.10` | Parsed workflow comparison, `cargo bench --locked -p rgx-bench --bench throughput --no-run`, `cargo test -p rgx-capi`, `./scripts/run-local-ci.sh`, and Book checks | The cold Criterion build completed locally in 18m29s. Both workflow steps select the same locked suite. The full local gate and documentation checks passed. |
+| `2026-12-06` | `.11` | [Regression job on 2b9692d](https://github.com/rdje/rgx/actions/runs/47650470552/job/146085109498) and the tail of its job log | The candidate parser generated successfully. The May reference ran its documented `regex_parser_bootstrap` command, reached the rebuild after seeding `generated/ebnf.rs`, and exited with status 2 before benchmarking. |
+| `2026-12-06` | `.11` | Compared Git submodule entries, lockfiles, and fixtures, verified both Bash bootstrap steps, and ran the full local gate, C ABI package tests, and Book checks | The pre-fix reference `f6e5acd` and the candidate have the same PGEN pin and PCRE2 dependencies. Each parser step reports its own outcome, including a failure passed through the log filter. All local checks passed. |
 
 ## Commit log
 
@@ -156,6 +165,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 | `.8` | `RGX-PUBLICATION.8 Diagnose the benchmark baseline mismatch` | Establish the fixed historical benchmark source and the limits of the hosted result |
 | `.9` | `RGX-PUBLICATION.9 Measure the benchmark reference on the runner` | Same-run comparison with a generated baseline and strict validation |
 | `.10` | `RGX-PUBLICATION.10 Allow the full Criterion capture to finish` | Separate the cold build and measurement under a 75-minute budget |
+| `.11` | `RGX-PUBLICATION.11 Use the published pre-fix benchmark reference` | Use the supported published bootstrap and separate the parser steps |
 
 ## Changelog
 

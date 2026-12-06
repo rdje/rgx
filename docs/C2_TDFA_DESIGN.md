@@ -671,7 +671,7 @@ proptest! {
 
 ### 13.3 Benchmark regression gate
 
-The Phase 4 performance gate compared the new TDFA-eligible benchmarks with the pre-TDFA baseline, with a 20% tolerance per case and an expected speedup of at least 1.3× on capture-bearing cases. The shipped gate now measures its reference on the same runner. [Current benchmark reference policy](decisions/0008-measure-the-ci-benchmark-reference-on-the-runner.md)
+The Phase 4 performance gate compared the new TDFA-eligible benchmarks with the pre-TDFA baseline, with a 20% tolerance per case and an expected speedup of at least 1.3× on capture-bearing cases. The shipped gate now measures its reference on the same runner. [Current benchmark reference policy](decisions/0009-use-the-published-pre-fix-benchmark-reference.md)
 
 ---
 

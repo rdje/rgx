@@ -19,7 +19,8 @@ here is the authoritative, durable version.
 | [0005](0005-compile-perf-5x-bar-kept-rgx-side.md) | The `<5×`-of-PCRE2 compile bar is kept; closing it is now RGX-side work | accepted | performance / compile-time |
 | [0006](0006-doctrine-enforcement-architecture-adopted.md) | The Doctrine Enforcement Architecture is adopted; every mechanizable doctrine gets a check | accepted | governance / enforcement |
 | [0007](0007-share-the-vm-character-class-table.md) | Share the VM character-class table during compilation | accepted | compiler / VM |
-| [0008](0008-measure-the-ci-benchmark-reference-on-the-runner.md) | Measure the CI benchmark reference on the runner | accepted | performance / CI |
+| [0008](0008-measure-the-ci-benchmark-reference-on-the-runner.md) | Measure the CI benchmark reference on the runner | superseded by 0009 | performance / CI |
+| [0009](0009-use-the-published-pre-fix-benchmark-reference.md) | Use the published pre-fix benchmark reference | accepted | performance / CI |
 
 ## Conventions
 
