@@ -53,9 +53,11 @@ Each case fails the check when the candidate's RGX-to-PCRE2 ratio exceeds the
 reference ratio by more than 20%. The job uploads its generated reference and
 report from `target/benchmark-regression/`.
 
-The May snapshot came from `6872f6e`. Its published PGEN bootstrap failed on a
-fresh hosted runner, so the current comparison uses the pre-fix revision
-`f6e5acd`. The report identifies the two revisions it measures.
+The May snapshot came from `6872f6e`. Its hosted replay stopped during parser
+bootstrap in a nested checkout. The current comparison uses the pre-fix revision
+`f6e5acd`. RGX's Cargo workspace excludes both parser directories so Cargo can
+build each parser independently. The report identifies the two revisions it
+measures.
 
 For a local comparison, build `regression_check` in release mode at both
 revisions. From the repository root, run the two executables with the same

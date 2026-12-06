@@ -29,7 +29,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 - ID: `RGX-PUBLICATION`
   Status: `active`
   Goal: `Keep the publication workflow reproducible and in sync with the director's cadence.`
-  Children: `RGX-PUBLICATION.1`, `RGX-PUBLICATION.2`, `RGX-PUBLICATION.3`, `RGX-PUBLICATION.4`, `RGX-PUBLICATION.5`, `RGX-PUBLICATION.6`, `RGX-PUBLICATION.7`, `RGX-PUBLICATION.8`, `RGX-PUBLICATION.9`, `RGX-PUBLICATION.10`, `RGX-PUBLICATION.11`
+  Children: `RGX-PUBLICATION.1`, `RGX-PUBLICATION.2`, `RGX-PUBLICATION.3`, `RGX-PUBLICATION.4`, `RGX-PUBLICATION.5`, `RGX-PUBLICATION.6`, `RGX-PUBLICATION.7`, `RGX-PUBLICATION.8`, `RGX-PUBLICATION.9`, `RGX-PUBLICATION.10`, `RGX-PUBLICATION.11`, `RGX-PUBLICATION.12`
 
 - ID: `RGX-PUBLICATION.1`
   Status: `done`
@@ -108,11 +108,18 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
   Verification: `Confirmed the two revisions use the same PGEN pin and benchmark cases. Parsed workflow probes, full local gate, C ABI package tests, and Book checks passed. Hosted comparison is tracked in .3.`
   Commit: `RGX-PUBLICATION.11 Use the published pre-fix benchmark reference`
 
+- ID: `RGX-PUBLICATION.12`
+  Status: `done`
+  Goal: `Keep the nested benchmark reference's parser package out of the outer Cargo workspace.`
+  Acceptance: `Reproduce Cargo's workspace selection failure without inspecting or editing PGEN implementation. Verify that Cargo recognizes the restored standalone parser workspace and the reference RGX workspace separately. Confirm the hosted result in .3.`
+  Verification: `The nested Cargo probe reproduced the failure and passed after the exclusion. Full local gate, C ABI package tests, and Book checks passed. Hosted confirmation is tracked in .3.`
+  Commit: `RGX-PUBLICATION.12 Isolate the reference parser workspace`
+
 ## Current frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `RGX-PUBLICATION.3` | `pending` | Publish the reproducible benchmark reference and confirm both hosted workflows. |
+| 1 | `RGX-PUBLICATION.3` | `pending` | Publish the workspace isolation repair and confirm both hosted workflows. |
 
 ## Decisions
 
@@ -151,6 +158,9 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 | `2026-12-06` | `.10` | Parsed workflow comparison, `cargo bench --locked -p rgx-bench --bench throughput --no-run`, `cargo test -p rgx-capi`, `./scripts/run-local-ci.sh`, and Book checks | The cold Criterion build completed locally in 18m29s. Both workflow steps select the same locked suite. The full local gate and documentation checks passed. |
 | `2026-12-06` | `.11` | [Regression job on 2b9692d](https://github.com/rdje/rgx/actions/runs/47650470552/job/146085109498) and the tail of its job log | The candidate parser generated successfully. The May reference ran its documented `regex_parser_bootstrap` command, reached the rebuild after seeding `generated/ebnf.rs`, and exited with status 2 before benchmarking. |
 | `2026-12-06` | `.11` | Compared Git submodule entries, lockfiles, and fixtures, verified both Bash bootstrap steps, and ran the full local gate, C ABI package tests, and Book checks | The pre-fix reference `f6e5acd` and the candidate have the same PGEN pin and PCRE2 dependencies. Each parser step reports its own outcome, including a failure passed through the log filter. All local checks passed. |
+| `2026-12-06` | `.12` | [Regression job on f2acf29](https://github.com/rdje/rgx/actions/runs/47655310947/job/146100297075) | The candidate bootstrap passed. The reference bootstrap reached its first Cargo invocation, which named the outer RGX manifest as the workspace for the inner parser package. |
+| `2026-12-06` | `.12` | `cargo metadata --offline` on a disposable nested Cargo workspace with the reference layout | Reproduced the exact outer-workspace error before the exclusion. After the change, Cargo resolved the parser as standalone, the reference as its own workspace, and the five existing RGX workspace members. The synthetic sources and outputs were removed. [Cargo workspace exclusion](https://doc.rust-lang.org/cargo/reference/workspaces.html#the-members-and-exclude-fields) |
+| `2026-12-06` | `.12` | `./scripts/run-local-ci.sh`, `cargo test -p rgx-capi`, `mdbook build book`, and `./scripts/check-book-examples.sh` | The full local gate, C ABI package tests, and Book checks passed with the reference exclusion. |
 
 ## Commit log
 
@@ -166,6 +176,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 | `.9` | `RGX-PUBLICATION.9 Measure the benchmark reference on the runner` | Same-run comparison with a generated baseline and strict validation |
 | `.10` | `RGX-PUBLICATION.10 Allow the full Criterion capture to finish` | Separate the cold build and measurement under a 75-minute budget |
 | `.11` | `RGX-PUBLICATION.11 Use the published pre-fix benchmark reference` | Use the supported published bootstrap and separate the parser steps |
+| `.12` | `RGX-PUBLICATION.12 Isolate the reference parser workspace` | Keep the inner parser package independent of the outer RGX workspace |
 
 ## Changelog
 

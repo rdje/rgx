@@ -7,7 +7,10 @@ members = [
     "rgx-wasm",
     "rgx-capi",
 ]
-exclude = ["subs/pgen/rust"]
+exclude = [
+    "subs/pgen/rust",
+    "tmp/benchmark-reference/subs/pgen/rust",
+]
 
 [workspace.package]
 version = "0.1.0"

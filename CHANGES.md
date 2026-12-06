@@ -14,6 +14,9 @@ This is the living progress ledger for rgx.
 - Notes/impact:
 
 ## Entries
+### 2026-12-06 - Isolate the benchmark parser workspace (RGX-PUBLICATION.12)
+- The candidate Cargo workspace excludes the parser package inside the benchmark reference checkout. Cargo now resolves that package separately when bootstrapping the reference.
+
 ### 2026-12-06 - Use the published pre-fix benchmark reference (RGX-PUBLICATION.11)
 - GitHub built the candidate parser, then the May benchmark source failed during its documented parser bootstrap. The hosted comparison now uses `f6e5acd` with the supported PGEN revision, checks the same 14 cases within the 20% threshold, and reports the two parser steps separately.
 
