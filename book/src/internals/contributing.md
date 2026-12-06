@@ -91,6 +91,8 @@ The binding rule is the **Code-Change Doctrine**:
 
 > No code change happens unless it is first owned by a task-tree **leaf**.
 
+Keep authored code, reproduction inputs, and build recipes in Git. Write generated headers, indexes, logs, and reports to ignored local storage on the repository volume. Review the staged paths and diff before each commit. When recording a test or benchmark result, include the command and a concise outcome so another contributor can repeat it.
+
 Before you touch Rust source, `Cargo.toml`, build scripts, generated artifacts,
 CI, `scripts/`, or the `subs/pgen` pin, there must be a leaf node that owns the
 change. You implement exactly that one leaf, then run the commit workflow with

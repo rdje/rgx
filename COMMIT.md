@@ -89,6 +89,8 @@ RGX tracks work with the repo-local task-tree workflow
 4. Run pre-commit status:
    - `git --no-pager status --short`
 5. Stage exactly the files shown in that status output (no hidden extras).
+   Review the staged diff and path list, including any forced additions, under
+   the [generated-artifact policy](docs/GENERATED_ARTIFACTS.md).
 6. Prepare `git_message_brief.txt` with:
    - concise title (≤70 characters, active voice)
    - 2–5 line body explaining the *why* at a high level (the diff shows the *what*)

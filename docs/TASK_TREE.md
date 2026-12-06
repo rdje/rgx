@@ -73,6 +73,7 @@ another tree or `LIVE_ACHIEVEMENT_STATUS.md` names a different immediate lane.
 
 | Tree | File | Status | Current frontier | Roadmap lane |
 | --- | --- | --- | --- | --- |
+| `GENERATED-ARTIFACTS` | [tasks/GENERATED-ARTIFACTS.md](tasks/GENERATED-ARTIFACTS.md) | `active` | `GENERATED-ARTIFACTS.2` (stop staging the derived Knowledge Map) | Repository integrity and reproducible builds |
 | `BOOK-DRIFT-SYNC` | [tasks/BOOK-DRIFT-SYNC.md](tasks/BOOK-DRIFT-SYNC.md) | `active` | `BOOK-DRIFT-SYNC.2` (decide how to prevent architecture-claim drift) | Governance / process — two-track docs; the Book is the director's review surface |
 | `DOCTRINE-ADOPT` | [tasks/DOCTRINE-ADOPT.md](tasks/DOCTRINE-ADOPT.md) | `active` | `DOCTRINE-ADOPT.2` (evidence archetype) | Governance / process — 4th portable architecture |
 | `CONFORMANCE-TESTINPUT15` | [tasks/CONFORMANCE-TESTINPUT15.md](tasks/CONFORMANCE-TESTINPUT15.md) | `active` | `CONFORMANCE-TESTINPUT15.3` (close the `allusedtext` harness gap), then `.2` (adjudicate inclusion) | Now — PCRE2 parity (accuracy): `.1` measured 68/80 pass, no hangs |

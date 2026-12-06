@@ -14,6 +14,11 @@ This is the living progress ledger for rgx.
 - Notes/impact:
 
 ## Entries
+### 2026-12-06 - Adopt the generated-output policy (GENERATED-ARTIFACTS.1)
+- Added the canonical policy, linked it from agent and commit instructions, and updated the Book's contributor chapter.
+- Removed the verified mdBook render and `.DS_Store` and recorded the cleanup in `docs/ARTIFACT_CLEANUP.md`.
+- Scheduled the remaining Git index repairs and guard in `docs/tasks/GENERATED-ARTIFACTS.md`. The Book build and 34-chapter example ratchet passed.
+
 ### 2026-12-06 - Correct the Book's architecture overview (BOOK-DRIFT-SYNC.1)
 - The architecture chapter lists all five Cargo workspace members and explains how public match methods select a backend. The NFA/DFA, JIT, and project status chapters use that reference.
 - Linked the PGEN release statement from the architecture chapter and removed the README's stale chapter count.

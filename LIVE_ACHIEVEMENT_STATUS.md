@@ -59,6 +59,7 @@ Every open roadmap lane is now tree-owned (`TASKTREE-ADOPT.2`, 2026-06-15).
 | Next — perf validation loop | [`RUNTIME-REMEASURE`](docs/tasks/RUNTIME-REMEASURE.md) | `blocked` | needs a quiescent machine (task #57) |
 | Later — language bindings (A9) | [`A9-BINDINGS`](docs/tasks/A9-BINDINGS.md) | `deferred` | pending a demand signal |
 | Later — crates.io release | [`RELEASE-CRATESIO`](docs/tasks/RELEASE-CRATESIO.md) | `parked` | user is the trigger |
+| Repository integrity — generated output | [`GENERATED-ARTIFACTS`](docs/tasks/GENERATED-ARTIFACTS.md) | `active` | `.2` — stop staging the derived Knowledge Map |
 | Governance — two-track docs: measured Book↔code drift | [`BOOK-DRIFT-SYNC`](docs/tasks/BOOK-DRIFT-SYNC.md) | `active` | `.2` — decide how to prevent architecture-claim drift |
 | Governance — doctrine enforcement (4th portable architecture) | [`DOCTRINE-ADOPT`](docs/tasks/DOCTRINE-ADOPT.md) | `active` | `.2` — the evidence archetype (`.1` shipped: driver + 7 doctrines gated at E3+E4) |
 | Governance / process | [`TASKTREE-ADOPT`](docs/tasks/TASKTREE-ADOPT.md) · [`RETRO-AUDIT`](docs/tasks/RETRO-AUDIT.md) · [`LEDGER-HYGIENE`](docs/tasks/LEDGER-HYGIENE.md) · [`MEMORY-ARCHITECTURE-DOC`](docs/tasks/MEMORY-ARCHITECTURE-DOC.md) · [`KNOWLEDGE-MAP-DOC`](docs/tasks/KNOWLEDGE-MAP-DOC.md) | `done` | — (complete; see Completed Task Trees in `docs/TASK_TREE.md`) |
@@ -68,6 +69,7 @@ Shipped lanes remain recorded in `CHANGES.md` / `RUST_CODEBASE_ANALYSIS.md`.
 
 ## Latest Completed Slice
 
+- `2026-12-06` — `GENERATED-ARTIFACTS.1`: Adopted the generated-output policy and recorded the daily cleanup. The task tree owns the tracked-index, header, and capture migrations.
 - `2026-12-06` — `BOOK-DRIFT-SYNC.1`: Corrected the Book's PGEN pin reference, workspace inventory, and public matching dispatch. The Book built and the 34-chapter example ratchet passed.
 - `2026-07-25` — session ramp (docs/tracking only, no code touched): mandated
   re-read of roadmap + codebase + mdBook. Found and **treed** six

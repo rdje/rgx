@@ -4,6 +4,8 @@ This is the tool-neutral entrypoint. Every harness auto-reads a different file
 (`CLAUDE.md`, `.cursorrules`, `.github/copilot-instructions.md`, …); they all
 point here so discovery is solved once.
 
+**Generated outputs stay out of Git.** Follow [the generated-artifact policy](docs/GENERATED_ARTIFACTS.md) for builds, checks, cleanup, and commit review. Keep needed outputs in ignored repository-local storage and commit their source inputs and recipes.
+
 1. Read `README.md` (project objective, layout, build/test commands).
 2. Read `MEMORY_ARCHITECTURE.md` (how memory + continuity work here — **MANDATORY**).
 3. Resume from `MEMORY.md` — the bounded **layer-A resume pointer** (current

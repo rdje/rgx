@@ -17,8 +17,8 @@ carried forward.
 
 ## Current state (OVERWRITE this block each update — do not append)
 - latest_commit: `git log -1 --oneline`.
-- active_work_unit: `BOOK-DRIFT-SYNC` → `.2` (pending). `.1` corrected the architecture chapter and related summaries against the workspace, matching entry points, and PGEN contract.
-- next_action: Decide how to prevent the same class of drift in `BOOK-DRIFT-SYNC.2`. The product frontier is `COMPILE-PERF-0078.3` (adapter boundary), then `.4` (lazy C2 build).
+- active_work_unit: `GENERATED-ARTIFACTS` → `.2` (pending). `.1` adopted the policy and performed the startup cleanup.
+- next_action: Stop staging the derived Knowledge Map and verify regeneration from its sources. `BOOK-DRIFT-SYNC.2` retains the prevention decision. The product frontier is `COMPILE-PERF-0078.3`, then `.4`.
 - in_flight_uncommitted: none after this slice's commit.
-- blockers: none for the next Book leaf. `target/` was absent at startup, so the first Rust verification will build cold.
+- blockers: none known for the Knowledge Map migration. `target/` was absent at startup, so the first Rust verification will build cold.
 - References: `docs/tasks/DOCTRINE-ADOPT.md` orders `.3` before `.2` despite the stale index. The pinned PGEN contract and conformance baseline are recorded in the Book's integration and conformance chapters. The whole-attempt safety budget is documented in `docs/knowledge/vm-limits-whole-attempt.md`.
