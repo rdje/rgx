@@ -95,18 +95,17 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
   Commit: `RGX-PUBLICATION.9 Measure the benchmark reference on the runner`
 
 - ID: `RGX-PUBLICATION.10`
-  Status: `pending`
+  Status: `done`
   Goal: `Allow the complete Criterion capture on a fresh runner and expose cold release build time separately from measurement.`
   Acceptance: `Use a 75-minute budget, retain the throughput suite and its sampling, and report build and benchmark timing in separate steps. Verify locally and monitor the hosted result in .3.`
-  Verification: `GitHub reported that the Criterion job on 73c209b reached the 45-minute limit in the combined cargo bench step.`
-  Commit: `pending`
+  Verification: `Workflow structure, locked Criterion build, full local gate, C ABI package tests, and Book checks passed. Hosted benchmark completion is tracked in .3.`
+  Commit: `RGX-PUBLICATION.10 Allow the full Criterion capture to finish`
 
 ## Current frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `RGX-PUBLICATION.10` | `pending` | Repair the confirmed Criterion timeout before the next recovery push. |
-| 2 | `RGX-PUBLICATION.3` | `pending` | Confirm both hosted workflows with the repaired comparison. |
+| 1 | `RGX-PUBLICATION.3` | `pending` | Publish the verified comparison and Criterion repairs, then confirm both hosted workflows. |
 
 ## Decisions
 
@@ -139,8 +138,10 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 | `2026-12-06` | `.7` | Compare [timed-out workspace job](https://github.com/rdje/rgx/actions/runs/47631113530/job/146023638310) with [previous green CI](https://github.com/rdje/rgx/actions/runs/27547375836) | The cold job spent 18m24s in setup and 26m52s in the test gate before GitHub cancelled it. The previous green job spent 6m38s in setup and 19m43s running the gate. |
 | `2026-12-06` | `.7` | Parsed YAML comparison, `./scripts/run-local-ci.sh`, `cargo test -p rgx-capi`, `mdbook build book`, and `./scripts/check-book-examples.sh` | Only the workspace job time limit changed. The full local gate including trend capture, C ABI package tests, and Book checks passed. |
 | `2026-12-06` | `.8` | [Regression job and report](https://github.com/rdje/rgx/actions/runs/47642176898/job/146058820385), baseline source history, and published [Book](https://rdje.github.io/rgx/internals/contributing.html) | Checkout and Book deployment passed on `73c209b`. The benchmark job measured all 14 cases and failed on six ratios. The character-class first match and both URL cases had lower RGX times and lower PCRE2 times than the historical snapshot. A same-run comparison is needed to attribute the differences. |
+| `2026-12-06` | `.3` | [Workspace job on 73c209b](https://github.com/rdje/rgx/actions/runs/47642176898/job/146058820406) | Workspace checks passed after 50m38s, including 34m51s in the gate. The Book also deployed. The two benchmark jobs still require hosted verification after the repairs. |
 | `2026-12-06` | `.9` | Parsed workflow shell probe, `cargo test --locked -p rgx-bench --bin regression_check`, `cargo test -p rgx-capi`, `./scripts/run-local-ci.sh`, and Book checks | The reference runs first and a failure in either executable reaches GitHub Actions. The binary rejects absent and invalid measurements. All local checks passed. The baseline and report now use ignored paths and the obsolete generated snapshot leaves the index. |
-| `2026-12-06` | `.10` | [Criterion job](https://github.com/rdje/rgx/actions/runs/47642176898/job/146058820130) annotation | GitHub cancelled the combined build and measurement step at the 45-minute limit. |
+| `2026-12-06` | `.10` | [Criterion job](https://github.com/rdje/rgx/actions/runs/47642176898/job/146058820130) steps and annotation | The job spent 18m51s in setup and 26m22s in the combined cargo bench step before GitHub cancelled it at the 45-minute limit. |
+| `2026-12-06` | `.10` | Parsed workflow comparison, `cargo bench --locked -p rgx-bench --bench throughput --no-run`, `cargo test -p rgx-capi`, `./scripts/run-local-ci.sh`, and Book checks | The cold Criterion build completed locally in 18m29s. Both workflow steps select the same locked suite. The full local gate and documentation checks passed. |
 
 ## Commit log
 
@@ -154,6 +155,7 @@ Apply the director's 500-commit push cadence and restore GitHub checkout so the 
 | `.7` | `RGX-PUBLICATION.7 Allow the cold workspace gate to finish` | Apply the 75-minute workspace budget |
 | `.8` | `RGX-PUBLICATION.8 Diagnose the benchmark baseline mismatch` | Establish the fixed historical benchmark source and the limits of the hosted result |
 | `.9` | `RGX-PUBLICATION.9 Measure the benchmark reference on the runner` | Same-run comparison with a generated baseline and strict validation |
+| `.10` | `RGX-PUBLICATION.10 Allow the full Criterion capture to finish` | Separate the cold build and measurement under a 75-minute budget |
 
 ## Changelog
 

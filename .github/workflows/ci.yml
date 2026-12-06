@@ -56,8 +56,8 @@ jobs:
   benchmarks:
     name: Performance benchmarks
     runs-on: ubuntu-latest
-    # A cold run includes recursive checkout, PGEN bootstrap, and a release build.
-    timeout-minutes: 45
+    # A cold run builds the parser and benchmark before the full Criterion suite.
+    timeout-minutes: 75
     # Only run on pushes to main (not PRs) to avoid noisy CI.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
@@ -91,11 +91,14 @@ jobs:
         # run-local-ci.sh, so it needs its own bootstrap).
         run: make -C subs/pgen/rust SHELL=/bin/bash regex_parser_bootstrap
 
-      - name: Run criterion benchmarks
+      - name: Build Criterion benchmark
+        run: cargo bench --locked -p rgx-bench --bench throughput --no-run
+
+      - name: Run Criterion benchmarks
         shell: bash
         run: |
           mkdir -p target
-          cargo bench -p rgx-bench --bench throughput -- --output-format bencher | tee target/benchmark-results.txt
+          cargo bench --locked -p rgx-bench --bench throughput -- --output-format bencher | tee target/benchmark-results.txt
 
       - name: Upload benchmark results
         uses: actions/upload-artifact@v4

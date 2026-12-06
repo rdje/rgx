@@ -14,6 +14,9 @@ This is the living progress ledger for rgx.
 - Notes/impact:
 
 ## Entries
+### 2026-12-06 - Allow the full Criterion capture on a fresh runner (RGX-PUBLICATION.10)
+- The Criterion job now allows 75 minutes and reports the benchmark build and measurement as separate steps. The previous cold run spent over 18 minutes on setup and then reached its 45-minute job limit in the combined step.
+
 ### 2026-12-06 - Measure performance against a same-run reference (RGX-PUBLICATION.9)
 - The hosted regression job builds the original benchmark revision and the candidate on the same runner. It checks all 14 cases within the 20% ratio threshold and rejects missing or invalid reference measurements.
 - The benchmark reports and generated reference now live under `target/`. The tracked May benchmark output was removed and its source revision remains the reference.
